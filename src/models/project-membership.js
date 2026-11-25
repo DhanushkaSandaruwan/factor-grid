@@ -29,11 +29,16 @@ const membershipSchema = new mongoose.Schema(
     personalMessage: { type: String, default: '' },
     invitedBy: { type: String, required: true },
     acceptedAt: { type: Date },
+    // Invitation link: a random token that works once, until it expires or the
+    // invitation is answered. Only the invitee's own account (same email) can use it.
+    inviteToken: { type: String, default: undefined },
+    inviteExpiresAt: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 membershipSchema.index({ project: 1, email: 1 }, { unique: true });
+membershipSchema.index({ inviteToken: 1 }, { unique: true, sparse: true });
 
 export const ProjectMembership =
   mongoose.models.ProjectMembership ?? mongoose.model('ProjectMembership', membershipSchema);

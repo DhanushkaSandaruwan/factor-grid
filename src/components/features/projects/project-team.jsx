@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Mail, UserPlus } from 'lucide-react';
+import { Check, Copy, Mail, UserPlus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -36,16 +36,36 @@ const EMPTY_FORM = {
 };
 
 function RoleBadge({ role }) {
-  return <Badge tone="accent" className="capitalize">{role}</Badge>;
+  return (
+    <Badge tone="accent" className="capitalize">
+      {role}
+    </Badge>
+  );
 }
 
-function StatusBadge({ status }) {
-  return <Badge tone={status === 'active' ? 'primary' : 'neutral'}>{status === 'active' ? 'Active' : 'Invited'}</Badge>;
+function StatusBadge({ status, linkExpired }) {
+  if (status === 'active') return <Badge tone="primary">Active</Badge>;
+  return <Badge tone="neutral">{linkExpired ? 'Link expired' : 'Invited'}</Badge>;
+}
+
+/** Full address of an invitation link on this installation. */
+function inviteUrl(token) {
+  return `${window.location.origin}/invite/${token}`;
+}
+
+/** Copy text to the clipboard; resolves to true when it worked. */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function MemberRow({ name, email, badges }) {
   return (
-    <li className="flex items-center justify-between gap-3 border-b border-border/60 py-2.5 last:border-b-0 last:pb-0">
+    <li className="border-border/60 flex items-center justify-between gap-3 border-b py-2.5 last:border-b-0 last:pb-0">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="bg-accent text-accent-foreground flex size-7 shrink-0 items-center justify-center rounded-full text-[0.65rem] font-semibold uppercase">
           {name.trim().charAt(0) || '?'}
@@ -74,6 +94,8 @@ export function ProjectTeam({ projectId, team, canManage }) {
   const [formError, setFormError] = useState('');
   const [registeredHint, setRegisteredHint] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [createdLink, setCreatedLink] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const setField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -116,6 +138,15 @@ export function ProjectTeam({ projectId, team, canManage }) {
       });
       const data = await response.json().catch(() => null);
       if (response.ok) {
+        const member = data?.member;
+        if (member?.inviteToken) {
+          setCreatedLink({
+            name: `${member.firstName} ${member.lastName}`.trim(),
+            email: member.email,
+            url: inviteUrl(member.inviteToken),
+          });
+          setCopied(false);
+        }
         setOpen(false);
         setForm(EMPTY_FORM);
         setRegisteredHint('');
@@ -152,8 +183,9 @@ export function ProjectTeam({ projectId, team, canManage }) {
                 <DialogHeader>
                   <DialogTitle>Invite a team member</DialogTitle>
                   <DialogDescription>
-                    They will get an in-platform notification to accept or decline. If the email
-                    belongs to a registered user, their details are filled in automatically.
+                    They get an in-platform notification to accept or decline, and an invitation link is
+                    created for you to share. If the email belongs to a registered user, their details are
+                    filled in automatically.
                   </DialogDescription>
                 </DialogHeader>
                 <form className="space-y-4" onSubmit={handleSubmit}>
@@ -190,9 +222,7 @@ export function ProjectTeam({ projectId, team, canManage }) {
                             key={option.value}
                             label={option.label}
                             selected={form.role === option.value}
-                            onToggle={() =>
-                              setForm((current) => ({ ...current, role: option.value }))
-                            }
+                            onToggle={() => setForm((current) => ({ ...current, role: option.value }))}
                           />
                         ))}
                       </div>
@@ -283,7 +313,36 @@ export function ProjectTeam({ projectId, team, canManage }) {
           </CardAction>
         )}
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
+        {createdLink ? (
+          <div className="bg-accent/50 border-primary/30 space-y-2 rounded-lg border p-3">
+            <p className="text-sm font-medium">Invitation link for {createdLink.name || createdLink.email}</p>
+            <p className="text-muted-foreground text-xs">
+              Share this link. It only works when they sign in with {createdLink.email}, and it expires in 14
+              days. Anyone who opens it while signed in with that address can join the project.
+            </p>
+            <div className="flex items-center gap-2">
+              <Input
+                readOnly
+                value={createdLink.url}
+                aria-label="Invitation link"
+                onFocus={(event) => event.target.select()}
+                className="font-mono text-xs"
+              />
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={async () => setCopied(await copyText(createdLink.url))}
+              >
+                {copied ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
+                {copied ? 'Copied' : 'Copy'}
+              </Button>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setCreatedLink(null)}>
+              Dismiss
+            </Button>
+          </div>
+        ) : null}
         <ul className="space-y-0">
           <MemberRow
             name={`${team.owner.firstName} ${team.owner.lastName}`.trim() || 'Project owner'}
@@ -298,7 +357,21 @@ export function ProjectTeam({ projectId, team, canManage }) {
               badges={
                 <>
                   <RoleBadge role={member.role} />
-                  <StatusBadge status={member.status} />
+                  <StatusBadge
+                    status={member.status}
+                    linkExpired={canManage && member.status === 'invited' && !member.inviteToken}
+                  />
+                  {canManage && member.inviteToken ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => copyText(inviteUrl(member.inviteToken))}
+                      aria-label={`Copy invitation link for ${member.firstName} ${member.lastName}`}
+                    >
+                      <Copy data-icon="inline-start" />
+                      Copy link
+                    </Button>
+                  ) : null}
                 </>
               }
             />

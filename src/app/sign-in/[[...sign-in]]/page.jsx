@@ -5,11 +5,17 @@ export const metadata = {
   title: 'Sign in',
 };
 
+/** Only same-site paths are allowed as a return destination (for example an invitation link). */
+function safeReturnPath(value) {
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/';
+}
+
 /** Sign-in page — Clerk form on the calm brand canvas. */
-export default function SignInPage() {
+export default async function SignInPage({ searchParams }) {
+  const { redirect_url: redirectUrl } = await searchParams;
   return (
     <main className="app-canvas flex h-svh items-center justify-center overflow-hidden p-6">
-      <SignIn fallbackRedirectUrl="/" appearance={AUTH_APPEARANCE} />
+      <SignIn forceRedirectUrl={safeReturnPath(redirectUrl)} appearance={AUTH_APPEARANCE} />
     </main>
   );
 }

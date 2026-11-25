@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { clerkClient } from '@clerk/nextjs/server';
@@ -14,6 +15,25 @@ export const inviteMemberSchema = z.object({
   contactNumber: z.string().trim().min(1, 'Contact number is required').max(30),
   personalMessage: z.string().trim().max(1000).optional().default(''),
 });
+
+/** How long an invitation link stays valid. */
+export const INVITE_LINK_DAYS = 14;
+
+function newInviteToken() {
+  return crypto.randomBytes(24).toString('base64url');
+}
+
+function inviteExpiry() {
+  return new Date(Date.now() + INVITE_LINK_DAYS * 24 * 60 * 60 * 1000);
+}
+
+function isInviteLive(membership) {
+  return (
+    Boolean(membership.inviteToken) &&
+    membership.inviteExpiresAt &&
+    new Date(membership.inviteExpiresAt) > new Date()
+  );
+}
 
 /** Map a membership document to a plain object with string ids. */
 function toSerializableMembership(membership) {
@@ -77,7 +97,7 @@ export async function hasActiveMembership(clerkUserId, projectId, roles) {
  * List the project team: the owner plus all invited and active members.
  * @param {object} project - lean project document
  */
-export async function getProjectTeam(project) {
+export async function getProjectTeam(project, { includeInviteLinks = false } = {}) {
   await connectToDatabase();
   const [owner, memberships] = await Promise.all([
     getClerkUserSummary(project.createdBy),
@@ -87,7 +107,16 @@ export async function getProjectTeam(project) {
   ]);
   return {
     owner: owner ?? { id: project.createdBy, firstName: 'Unknown', lastName: 'owner', email: '' },
-    members: memberships.map(toSerializableMembership),
+    members: memberships.map((membership) => {
+      const member = toSerializableMembership(membership);
+      // Invitation tokens are only shown to people who can manage the team.
+      const live = isInviteLive(membership);
+      return {
+        ...member,
+        inviteToken: includeInviteLinks && live ? membership.inviteToken : undefined,
+        inviteExpiresAt: live ? new Date(membership.inviteExpiresAt).toISOString() : null,
+      };
+    }),
   };
 }
 
@@ -118,8 +147,7 @@ export async function inviteMember(clerkUserId, projectId, payload) {
   }
 
   const canManage =
-    project.createdBy === clerkUserId ||
-    (await hasActiveMembership(clerkUserId, projectId, ['editor']));
+    project.createdBy === clerkUserId || (await hasActiveMembership(clerkUserId, projectId, ['editor']));
   if (!canManage) {
     return { ok: false, code: 'forbidden' };
   }
@@ -132,7 +160,8 @@ export async function inviteMember(clerkUserId, projectId, payload) {
   }
 
   const existing = await ProjectMembership.findOne({ project: project._id, email }).lean();
-  if (existing && existing.status !== 'declined') {
+  const expiredPending = existing?.status === 'invited' && !isInviteLive(existing);
+  if (existing && existing.status !== 'declined' && !expiredPending) {
     return {
       ok: false,
       errors: {
@@ -157,6 +186,8 @@ export async function inviteMember(clerkUserId, projectId, payload) {
     invitedBy: clerkUserId,
     status: 'invited',
     acceptedAt: null,
+    inviteToken: newInviteToken(),
+    inviteExpiresAt: inviteExpiry(),
   };
 
   // A previously declined invitation is re-sent by updating the same record.
@@ -168,6 +199,7 @@ export async function inviteMember(clerkUserId, projectId, payload) {
     ok: true,
     member: toSerializableMembership(membership),
     registered: Boolean(clerkUser),
+    inviteToken: membership.inviteToken,
   };
 }
 
@@ -193,12 +225,12 @@ export async function getMyInvitations(clerkUserId) {
     .lean();
 
   const inviterSummaries = await Promise.all(
-    [...new Set(invitations.map((invitation) => invitation.invitedBy))].map(getClerkUserSummary)
+    [...new Set(invitations.map((invitation) => invitation.invitedBy))].map(getClerkUserSummary),
   );
   const inviterNames = new Map(
     inviterSummaries
       .filter(Boolean)
-      .map((summary) => [summary.id, `${summary.firstName} ${summary.lastName}`.trim()])
+      .map((summary) => [summary.id, `${summary.firstName} ${summary.lastName}`.trim()]),
   );
 
   return invitations
@@ -238,8 +270,7 @@ export async function respondToInvitation(clerkUserId, invitationId, action) {
   }
 
   const isMine =
-    invitation.user === clerkUserId ||
-    (me?.email && invitation.email === me.email.toLowerCase());
+    invitation.user === clerkUserId || (me?.email && invitation.email === me.email.toLowerCase());
   if (!isMine) {
     return { ok: false, code: 'not_found' };
   }
@@ -247,8 +278,48 @@ export async function respondToInvitation(clerkUserId, invitationId, action) {
   await ProjectMembership.updateOne(
     { _id: invitation._id },
     action === 'accept'
-      ? { $set: { status: 'active', user: clerkUserId, acceptedAt: new Date() } }
-      : { $set: { status: 'declined' } }
+      ? {
+          $set: { status: 'active', user: clerkUserId, acceptedAt: new Date() },
+          $unset: { inviteToken: '', inviteExpiresAt: '' },
+        }
+      : { $set: { status: 'declined' }, $unset: { inviteToken: '', inviteExpiresAt: '' } },
   );
   return { ok: true };
+}
+
+/**
+ * Accept an invitation through its link. The signed-in account must use the
+ * email address the invitation was sent to. The link is single-use: it stops
+ * working once accepted or declined, and after it expires.
+ * @param {string} clerkUserId
+ * @param {string} token
+ * @returns {Promise<{ok: true, projectId: string} | {ok: false, code: 'not_found'|'expired'|'email_mismatch'}>}
+ */
+export async function acceptInviteLink(clerkUserId, token) {
+  if (typeof token !== 'string' || token.length === 0 || token.length > 200) {
+    return { ok: false, code: 'not_found' };
+  }
+  await connectToDatabase();
+  const membership = await ProjectMembership.findOne({ inviteToken: token }).lean();
+  if (!membership) return { ok: false, code: 'not_found' };
+
+  if (membership.status === 'active' && membership.user === clerkUserId) {
+    return { ok: true, projectId: String(membership.project) };
+  }
+  if (membership.status !== 'invited') return { ok: false, code: 'not_found' };
+  if (!isInviteLive(membership)) return { ok: false, code: 'expired' };
+
+  const me = await getClerkUserSummary(clerkUserId);
+  if (!me?.email || me.email.toLowerCase() !== membership.email) {
+    return { ok: false, code: 'email_mismatch' };
+  }
+
+  await ProjectMembership.updateOne(
+    { _id: membership._id },
+    {
+      $set: { status: 'active', user: clerkUserId, acceptedAt: new Date() },
+      $unset: { inviteToken: '', inviteExpiresAt: '' },
+    },
+  );
+  return { ok: true, projectId: String(membership.project) };
 }

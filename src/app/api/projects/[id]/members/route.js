@@ -2,7 +2,7 @@ import { recordAudit } from '@/lib/services/audit-service';
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getProjectById } from '@/lib/services/project-service';
-import { getProjectTeam, inviteMember } from '@/lib/services/membership-service';
+import { getProjectTeam, hasActiveMembership, inviteMember } from '@/lib/services/membership-service';
 
 /** GET /api/projects/[id]/members — list the project team. */
 export async function GET(request, { params }) {
@@ -18,7 +18,8 @@ export async function GET(request, { params }) {
   }
 
   try {
-    const team = await getProjectTeam(project);
+    const canManage = project.createdBy === userId || (await hasActiveMembership(userId, id, ['editor']));
+    const team = await getProjectTeam(project, { includeInviteLinks: canManage });
     return NextResponse.json({ team }, { status: 200 });
   } catch (error) {
     console.error('[api/projects/members] failed to list team:', error);

@@ -28,12 +28,12 @@ export default async function ProjectPage({ params }) {
   if (!project) notFound();
 
   const isOwner = String(project.createdBy) === userId;
-  const [analytics, team, isEditor] = await Promise.all([
-    getProjectAnalytics(project),
-    getProjectTeam(project),
-    isOwner ? Promise.resolve(true) : hasActiveMembership(userId, id, ['editor']),
-  ]);
+  const isEditor = isOwner ? true : await hasActiveMembership(userId, id, ['editor']);
   const canEdit = isOwner || isEditor;
+  const [analytics, team] = await Promise.all([
+    getProjectAnalytics(project),
+    getProjectTeam(project, { includeInviteLinks: canEdit }),
+  ]);
 
   return (
     // On xl+ screens the page fits the viewport: the four columns scroll
