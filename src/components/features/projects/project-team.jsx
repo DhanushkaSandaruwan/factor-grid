@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Copy, Mail, UserPlus } from 'lucide-react';
+import { Check, Copy, Mail, UserMinus, UserPlus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,6 +48,77 @@ function StatusBadge({ status, linkExpired }) {
   return <Badge tone="neutral">{linkExpired ? 'Link expired' : 'Invited'}</Badge>;
 }
 
+/**
+ * Remove a team member, or cancel a pending invitation. Access ends at once;
+ * the project's history stays.
+ */
+function RemoveMemberButton({ projectId, member }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const name = `${member.firstName} ${member.lastName}`.trim() || member.email;
+  const invited = member.status === 'invited';
+
+  async function remove() {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/projects/${projectId}/members/${member._id}`, { method: 'DELETE' });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        setError(data?.error ?? 'Could not remove this person. Please try again.');
+        return;
+      }
+      setOpen(false);
+      router.refresh();
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setError('');
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button size="sm" variant="ghost" aria-label={`Remove ${name}`}>
+          <UserMinus data-icon="inline-start" />
+          Remove
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>
+            {invited ? `Cancel the invitation for ${name}?` : `Remove ${name} from the project?`}
+          </DialogTitle>
+          <DialogDescription>
+            {invited
+              ? 'The invitation link stops working straight away.'
+              : 'They lose access to this project straight away. Their past comments, changes and the activity log stay in the project, and issues assigned to them keep their name.'}
+          </DialogDescription>
+        </DialogHeader>
+        {error && <p className="text-destructive text-sm">{error}</p>}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
+            Keep access
+          </Button>
+          <Button variant="destructive" onClick={remove} disabled={busy}>
+            {busy ? <Spinner className="size-3.5" /> : null}
+            {invited ? 'Cancel invitation' : 'Remove from project'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** Full address of an invitation link on this installation. */
 function inviteUrl(token) {
   return `${window.location.origin}/invite/${token}`;
@@ -86,7 +157,7 @@ function MemberRow({ name, email, badges }) {
  * to a registered platform user.
  * @param {{ projectId: string, team: {owner: object, members: object[]}, canManage: boolean }} props
  */
-export function ProjectTeam({ projectId, team, canManage }) {
+export function ProjectTeam({ projectId, team, canManage, isOwner = false }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -361,6 +432,9 @@ export function ProjectTeam({ projectId, team, canManage }) {
                     status={member.status}
                     linkExpired={canManage && member.status === 'invited' && !member.inviteToken}
                   />
+                  {canManage && (isOwner || member.role === 'viewer') ? (
+                    <RemoveMemberButton projectId={projectId} member={member} />
+                  ) : null}
                   {canManage && member.inviteToken ? (
                     <Button
                       size="sm"

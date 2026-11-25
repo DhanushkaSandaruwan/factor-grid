@@ -5,6 +5,7 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { connectToDatabase } from '@/lib/db';
 import { Project } from '@/models/project';
 import { ProjectMembership } from '@/models/project-membership';
+import { Notification } from '@/models/notification';
 import { collectFieldErrors } from './validation-utils';
 
 export const inviteMemberSchema = z.object({
@@ -161,7 +162,7 @@ export async function inviteMember(clerkUserId, projectId, payload) {
 
   const existing = await ProjectMembership.findOne({ project: project._id, email }).lean();
   const expiredPending = existing?.status === 'invited' && !isInviteLive(existing);
-  if (existing && existing.status !== 'declined' && !expiredPending) {
+  if (existing && !['declined', 'removed'].includes(existing.status) && !expiredPending) {
     return {
       ok: false,
       errors: {
@@ -322,4 +323,54 @@ export async function acceptInviteLink(clerkUserId, token) {
     },
   );
   return { ok: true, projectId: String(membership.project) };
+}
+
+/**
+ * Remove a person from a project. Their access ends immediately, while their
+ * past activity (comments, changes, audit history) stays in the project.
+ * The owner can remove anyone. An editor can remove viewers only. The owner
+ * can never be removed. Also cancels a pending invitation.
+ * @param {string} clerkUserId
+ * @param {string} projectId
+ * @param {string} membershipId
+ * @returns {Promise<{ok: true, name: string, wasInvited: boolean} | {ok: false, code: 'not_found'|'forbidden'}>}
+ */
+export async function removeMember(clerkUserId, projectId, membershipId) {
+  if (!mongoose.isValidObjectId(projectId) || !mongoose.isValidObjectId(membershipId)) {
+    return { ok: false, code: 'not_found' };
+  }
+  await connectToDatabase();
+  const project = await Project.findById(projectId).lean();
+  if (!project) return { ok: false, code: 'not_found' };
+
+  const isOwner = project.createdBy === clerkUserId;
+  if (!isOwner && !(await hasActiveMembership(clerkUserId, projectId, ['editor']))) {
+    return { ok: false, code: 'forbidden' };
+  }
+
+  const membership = await ProjectMembership.findOne({ _id: membershipId, project: project._id }).lean();
+  if (!membership || !['invited', 'active'].includes(membership.status)) {
+    return { ok: false, code: 'not_found' };
+  }
+  if (!isOwner && membership.role !== 'viewer') {
+    return { ok: false, code: 'forbidden' };
+  }
+
+  await ProjectMembership.updateOne(
+    { _id: membership._id },
+    {
+      $set: { status: 'removed', removedAt: new Date(), removedBy: clerkUserId },
+      $unset: { inviteToken: '', inviteExpiresAt: '' },
+    },
+  );
+  // Their open reminders and mentions for this project are no longer relevant.
+  if (membership.user) {
+    await Notification.deleteMany({ recipient: membership.user, project: project._id });
+  }
+
+  return {
+    ok: true,
+    name: `${membership.firstName} ${membership.lastName}`.trim(),
+    wasInvited: membership.status === 'invited',
+  };
 }

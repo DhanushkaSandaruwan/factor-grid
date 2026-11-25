@@ -22,7 +22,7 @@ const membershipSchema = new mongoose.Schema(
     role: { type: String, enum: ['editor', 'viewer'], required: true },
     status: {
       type: String,
-      enum: ['invited', 'active', 'declined'],
+      enum: ['invited', 'active', 'declined', 'removed'],
       default: 'invited',
       index: true,
     },
@@ -33,6 +33,9 @@ const membershipSchema = new mongoose.Schema(
     // invitation is answered. Only the invitee's own account (same email) can use it.
     inviteToken: { type: String, default: undefined },
     inviteExpiresAt: { type: Date },
+    // Set when a manager removes the person. Access ends at once; history stays.
+    removedAt: { type: Date },
+    removedBy: { type: String },
   },
   { timestamps: true },
 );

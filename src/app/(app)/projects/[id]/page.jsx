@@ -107,7 +107,7 @@ export default async function ProjectPage({ params }) {
             <ProjectTrendCard analytics={analytics} />
           </section>
           <section className="scrollbar-refined flex flex-col gap-4 xl:-m-1 xl:min-h-0 xl:overflow-y-auto xl:p-1">
-            <ProjectTeam projectId={String(project._id)} team={team} canManage={canEdit} />
+            <ProjectTeam projectId={String(project._id)} team={team} canManage={canEdit} isOwner={isOwner} />
           </section>
         </div>
       </div>
