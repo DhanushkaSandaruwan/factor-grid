@@ -39,6 +39,7 @@ export const REGISTRY_TOPICS = [
           'Click Create Issue.',
         ],
       },
+      { type: 'p', text: 'While you type the title, a note appears if an existing issue looks similar, and lists its ID. Check it before you create a duplicate. The note never stops you from saving.' },
       { type: 'example', title: 'Example', text: 'Title: "Pilot cannot read altitude in bright sun". Source: "Flight simulator trial, June". Consequence: "Late reaction to altitude changes".' },
     ],
   },
@@ -86,6 +87,26 @@ export const REGISTRY_TOPICS = [
     ],
   },
   {
+    id: 'saved-views',
+    category: 'registry',
+    title: 'Saved views',
+    summary: 'Keep a filter combination under a name and return to it in one click.',
+    keywords: ['saved views', 'saved filters', 'bookmark', 'favourite', 'filter', 'view', 'remember filters'],
+    body: [
+      { type: 'p', text: 'A saved view is a named set of registry filters, such as "Open safety issues". Only you see your views, in each project.' },
+      {
+        type: 'steps',
+        items: [
+          'Set the Status, Type and Package filters the way you want them.',
+          'Click Save view, type a name (up to 60 characters), and click Save.',
+          'To return to it later, choose the name in the Saved views box. The filters are applied straight away.',
+          'To remove a view, choose it and click the trash icon next to the box.',
+        ],
+      },
+      { type: 'tip', text: 'Give views names that say what they show, for example "My open requirements" or "Safety, overdue".' },
+    ],
+  },
+  {
     id: 'filters-and-stats',
     category: 'registry',
     title: 'Finding issues: filters and counts',
@@ -103,6 +124,7 @@ export const REGISTRY_TOPICS = [
       },
       { type: 'p', text: 'The counts at the top show totals for issues, recommendations, requirements and files, with open and closed numbers. The count next to the list shows how many issues match your filters.' },
       { type: 'example', title: 'Example', text: 'To see every open safety issue, set Status to open and Type to safety.' },
+      { type: 'tip', text: 'To keep a filter combination for later, use Save view. See "Saved views".' },
     ],
   },
   {
@@ -234,6 +256,7 @@ export const REGISTRY_TOPICS = [
     body: [
       { type: 'p', text: 'Click Discussion in the issue details to open the comment thread. Everyone in the project can read and comment.' },
       { type: 'p', text: 'To tell someone to look at a comment, type @ and their name, for example "@Nimal please check the threshold". That person gets a notification and an email.' },
+      { type: 'p', text: 'To discuss one requirement instead of the whole issue, use the speech bubble icon on that requirement. See "Discussing a requirement".' },
       { type: 'p', text: 'You can delete your own comments. Owners and editors can delete any comment.' },
     ],
   },
@@ -284,8 +307,20 @@ export const RECOMMENDATION_TOPICS = [
     keywords: ['requirement', 'test', 'measure', 'open', 'closed', 'switch', 'status'],
     body: [
       { type: 'p', text: 'A requirement is a clear statement that can be checked. Add requirements under a recommendation.' },
-      { type: 'steps', items: ['Select the recommendation.', 'Click New Requirement, type the requirement and save it.', 'Use the switch to mark it open or closed when it is done.', 'Link it to the HFDR or PSID items that support it, and attach evidence files.'] },
+      { type: 'steps', items: ['Select the recommendation.', 'Click New Requirement, type the requirement and save it.', 'Use the switch to mark it open or closed when it is done.', 'Link it to the HFDR or PSID items that support it, and attach evidence files.', 'Discuss it with the speech bubble icon on the row. See "Discussing a requirement".'] },
       { type: 'tip', text: 'Write requirements so that someone else could check them. "Button is at least 44 pixels high" is clear. "Button is better" is not.' },
+    ],
+  },
+  {
+    id: 'requirement-comments',
+    category: 'requirements',
+    title: 'Discussing a requirement',
+    summary: 'Talk about one requirement, next to the requirement itself.',
+    keywords: ['comment', 'discussion', 'requirement', 'speech bubble', 'talk', 'question', 'review'],
+    body: [
+      { type: 'p', text: 'Each requirement row has a speech bubble icon. Click it to open a discussion about that one requirement.' },
+      { type: 'p', text: 'Comments on a requirement stay with it, and do not appear in the issue discussion. Everyone in the project can read and comment, including viewers. Use @Name to tell someone to look.' },
+      { type: 'warning', text: 'If the requirement is deleted, its comments are deleted with it.' },
     ],
   },
   {

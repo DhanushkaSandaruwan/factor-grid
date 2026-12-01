@@ -151,7 +151,7 @@ export function IssueRecommendationsPanel({
       <div className="scrollbar-refined min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2.5">
         {recommendations.length === 0 ? (
           <p className="text-muted-foreground px-1 py-6 text-center text-xs">
-            No recommendations yet. Use the + button to add one.
+            No recommendations yet. Click + to record the first fix for this issue.
           </p>
         ) : (
           recommendations.map((rec, index) => {

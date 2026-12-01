@@ -63,6 +63,12 @@ export function IssueRegistryClient({
     return [...unique].sort((a, b) => a.localeCompare(b));
   }, [issues]);
 
+  // Compact list of issue IDs and titles, for the duplicate-title check.
+  const issueSummaries = useMemo(
+    () => issues.map((issue) => ({ issueId: issue.issueId, title: issue.title })),
+    [issues],
+  );
+
   // Standards already used on this project's issues, offered as suggestions.
   const existingStandards = useMemo(() => {
     const unique = new Map();
@@ -210,6 +216,7 @@ export function IssueRegistryClient({
                     nextIssueId={nextIssueId}
                     existingSources={existingSources}
                     existingStandards={existingStandards}
+                    existingIssues={issueSummaries}
                     onIssueCreated={handleIssueCreated}
                   />
                 )}
@@ -272,8 +279,7 @@ export function IssueRegistryClient({
                     </fieldset>
                   </div>
 
-                  <fieldset disabled={!canEdit} className="contents">
-                    <IssueRequirementsPanel
+                  <IssueRequirementsPanel
                       projectId={projectId}
                       issueId={selectedIssue._id}
                       recommendations={selectedIssue.recommendations ?? []}
@@ -282,9 +288,9 @@ export function IssueRegistryClient({
                       projectIssues={issues}
                       selectedRecommendationId={selectedRecommendationId}
                       onIssueUpdated={handleIssueUpdated}
-                      onLinksChanged={setLinks}
-                    />
-                  </fieldset>
+                    onLinksChanged={setLinks}
+                    canEdit={canEdit}
+                  />
                 </div>
               ) : (
                 <div className="flex flex-1 items-center justify-center">

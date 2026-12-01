@@ -30,13 +30,13 @@ function Body({ text }) {
  * (and editors) can delete comments.
  * @param {{ projectId: string, issueId: string, issueCode: string }} props
  */
-export function IssueCommentsDialog({ projectId, issueId, issueCode }) {
+export function IssueCommentsDialog({ projectId, issueId, issueCode, requirementId = null, label, compact = false }) {
   const [open, setOpen] = useState(false);
   const [comments, setComments] = useState(null);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const base = `/api/projects/${projectId}/issues/${issueId}/comments`;
+  const base = `/api/projects/${projectId}/issues/${issueId}/comments${requirementId ? `?requirementId=${requirementId}` : ''}`;
 
   useEffect(() => {
     if (!open) return;
@@ -87,6 +87,18 @@ export function IssueCommentsDialog({ projectId, issueId, issueCode }) {
 
   return (
     <>
+      {compact ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground size-6"
+          aria-label={`Discussion on ${label ?? 'this item'}`}
+          title={`Discussion on ${label ?? 'this item'}`}
+          onClick={() => setOpen(true)}
+        >
+          <MessageSquare className="size-3" />
+        </Button>
+      ) : (
       <div className="px-4 py-2.5">
         <Button variant="outline" size="sm" className="w-full" onClick={() => setOpen(true)}>
           <MessageSquare data-icon="inline-start" />
@@ -96,16 +108,17 @@ export function IssueCommentsDialog({ projectId, issueId, issueCode }) {
           ) : null}
         </Button>
       </div>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          title={`Discussion · ${issueCode}`}
-          description="Comments are kept with the issue. Use @Name to mention someone."
+          title={requirementId ? 'Discussion · Requirement' : `Discussion · ${issueCode}`}
+          description={requirementId ? 'Comments are kept with this requirement. Use @Name to mention someone.' : 'Comments are kept with the issue. Use @Name to mention someone.'}
         >
           <div className="scrollbar-refined max-h-[45vh] space-y-3 overflow-y-auto pr-1">
             {comments === null && !error ? <Spinner className="text-muted-foreground size-4" /> : null}
             {comments?.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No comments yet.</p>
+              <p className="text-muted-foreground text-sm">No comments yet. Start the discussion with a note below.</p>
             ) : null}
             {(comments ?? []).map((c) => (
               <div key={c._id} className="border-border/70 rounded-lg border p-3">

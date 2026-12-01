@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, FolderPlus, Settings } from 'lucide-react';
+import { BookOpen, FolderPlus, ListChecks, Settings } from 'lucide-react';
 import { UserButton } from '@clerk/nextjs';
 import { buttonVariants } from '@/components/ui/button';
 import { NotificationsMenu } from '@/components/features/notifications/notifications-menu';
@@ -37,6 +37,14 @@ export function TopBar({ companyName, logoSrc = '/logo-mark.svg' }) {
           <FolderPlus data-icon="inline-start" />
           <span className="hidden sm:inline">New Project</span>
           <span className="sm:hidden">New</span>
+        </Link>
+        <Link
+          href="/my-work"
+          aria-label="My work"
+          title="My work"
+          className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+        >
+          <ListChecks />
         </Link>
         <Link
           href="/docs"

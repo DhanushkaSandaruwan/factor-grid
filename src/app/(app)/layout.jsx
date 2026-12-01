@@ -4,6 +4,7 @@ import { getUserProfile, isProfileComplete } from '@/lib/services/user-profile-s
 import { TopBar } from '@/components/features/layout/top-bar';
 import { AiAssistant } from '@/components/features/ai/ai-assistant';
 import { AppFooter } from '@/components/features/layout/app-footer';
+import { KeyboardShortcuts } from '@/components/features/layout/keyboard-shortcuts';
 import { getOrganizationInfo } from '@/lib/services/organization-service';
 import { organizationLogoSrc } from '@/lib/organization';
 
@@ -32,6 +33,7 @@ export default async function AppLayout({ children }) {
       <main className="flex min-h-0 flex-1 flex-col">{children}</main>
       <AppFooter />
       <AiAssistant />
+      <KeyboardShortcuts />
     </div>
   );
 }

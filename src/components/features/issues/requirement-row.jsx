@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { EvidenceCell } from './evidence-cell';
 import { RequirementLinksDialog } from './requirement-links-dialog';
+import { IssueCommentsDialog } from './issue-comments-dialog';
 import { cn } from 'cn';
 
 /** Shared grid template so the header row and every requirement row align. */
@@ -31,6 +32,7 @@ export function RequirementRow({
   onLinksChanged,
   onEdit,
   onDelete,
+  canEdit = true,
 }) {
   const [linksOpen, setLinksOpen] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
@@ -73,13 +75,23 @@ export function RequirementRow({
         </span>
         <button
           type="button"
-          onClick={onEdit}
+          onClick={canEdit ? onEdit : undefined}
           title={requirement.text}
           className="text-foreground min-w-0 flex-1 cursor-pointer truncate text-left text-xs"
         >
           {requirement.text}
         </button>
         <div className="flex shrink-0 items-center gap-0.5">
+          {/* Discussion stays open to everyone, so it sits outside the read-only area. */}
+          <IssueCommentsDialog
+            projectId={projectId}
+            issueId={issueId}
+            issueCode=""
+            requirementId={requirement._id}
+            label="Requirement"
+            compact
+          />
+          <fieldset disabled={!canEdit} className="contents">
           <Button
             size="icon"
             variant="ghost"
@@ -100,10 +112,12 @@ export function RequirementRow({
           >
             <Trash2 className="size-3" />
           </Button>
+          </fieldset>
         </div>
       </div>
 
       {/* Links */}
+      <fieldset disabled={!canEdit} className="contents">
       <div className="flex min-w-0 flex-wrap items-center gap-1">
         {attachedLinks.map((link) => (
           <span
@@ -131,8 +145,10 @@ export function RequirementRow({
           <Link2 className="size-3" />
         </Button>
       </div>
+      </fieldset>
 
       {/* Evidence */}
+      <fieldset disabled={!canEdit} className="contents">
       <EvidenceCell
         projectId={projectId}
         issueId={issueId}
@@ -140,8 +156,10 @@ export function RequirementRow({
         requirement={requirement}
         onIssueUpdated={onIssueUpdated}
       />
+      </fieldset>
 
       {/* Status */}
+      <fieldset disabled={!canEdit} className="contents">
       <div className="flex flex-col items-center gap-0.5">
         <Switch
           checked={requirement.status === 'closed'}
@@ -158,6 +176,7 @@ export function RequirementRow({
           {requirement.status === 'closed' ? 'Closed' : 'Open'}
         </span>
       </div>
+      </fieldset>
 
       <RequirementLinksDialog
         open={linksOpen}

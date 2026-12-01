@@ -71,7 +71,7 @@ export function IssueHistoryDialog({ projectId, issueId, issueCode }) {
           <div className="scrollbar-refined max-h-[60vh] space-y-3 overflow-y-auto pr-1">
             {events === null && !error ? <Spinner className="text-muted-foreground size-4" /> : null}
             {error ? <p className="text-destructive text-sm">{error}</p> : null}
-            {events?.length === 0 ? <p className="text-muted-foreground text-sm">No changes recorded yet.</p> : null}
+            {events?.length === 0 ? <p className="text-muted-foreground text-sm">No changes yet. Edits, status changes and assignments appear here as they happen.</p> : null}
             {(events ?? []).map((event) => (
               <div key={event._id} className="border-border/70 rounded-lg border p-3">
                 <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">

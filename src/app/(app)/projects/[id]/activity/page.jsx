@@ -49,7 +49,7 @@ export default async function ProjectActivityPage({ params }) {
 
         {events.length === 0 ? (
           <div className="bg-card ring-foreground/[0.07] text-muted-foreground rounded-xl p-8 text-center text-sm ring-1">
-            No activity yet.
+            No activity yet. Changes to this project appear here, newest first.
           </div>
         ) : (
           <ol className="bg-card ring-foreground/[0.07] divide-border/70 shadow-soft divide-y rounded-xl ring-1">

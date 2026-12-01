@@ -4,6 +4,7 @@ import { connectToDatabase } from '@/lib/db';
 import { Issue } from '@/models/issue';
 import { toSerializable } from './issue-service';
 import { collectFieldErrors } from './validation-utils';
+import { IssueComment } from '@/models/issue-comment';
 
 /**
  * Requirement service — CRUD for the requirements nested under an issue's
@@ -132,6 +133,8 @@ export async function deleteRequirement(issueId, projectId, recommendationId, re
 
   requirement.deleteOne();
   await found.issue.save();
+  // Comments about this requirement go with it.
+  await IssueComment.deleteMany({ issue: issueId, requirement: requirementId });
   return toSerializable(found.issue.toObject({ virtuals: false }));
 }
 

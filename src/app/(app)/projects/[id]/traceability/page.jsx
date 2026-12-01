@@ -69,7 +69,7 @@ export default async function TraceabilityPage({ params }) {
           </CardHeader>
           <CardContent>
             {rows.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No requirements recorded yet.</p>
+              <p className="text-muted-foreground text-sm">No requirements yet. Add recommendations and requirements to issues in the Issue Registry, and they will appear here with their links and evidence.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[60rem] text-left text-xs">

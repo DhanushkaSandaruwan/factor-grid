@@ -36,6 +36,7 @@ export const GETTING_STARTED_TOPICS = [
           'Company name and logo: click it to return to the Dashboard.',
           'Search box (wide screens): search projects and issues. See "Searching in HFDIR".',
           'New project (folder with a plus sign): start the new project wizard.',
+          'My work (checklist icon): every issue assigned to you, most urgent first. See "My work".',
           'Documentation (book icon): opens this help page. The help page is public, so you can also read it without signing in at /docs.',
           'Settings (gear icon): the organization name and logo, and the AI assistant. See "Settings" and "Organization name and logo".',
           'Notifications (bell): mentions, due dates and project invitations. See "The notifications bell".',
@@ -82,13 +83,59 @@ export const GETTING_STARTED_TOPICS = [
         ],
       },
       { type: 'p', text: 'Use the buttons at the bottom of a card: View opens the project overview, Registry opens its Issue Registry, and the pencil icon opens Edit project.' },
+      { type: 'p', text: 'Use the search box above the list to find a project. Every word you type must match the title, client, prefix or description. Use the Sort box to order the list by newest, oldest, title A–Z, or most open issues.' },
+      { type: 'p', text: 'Click Compare (shown when you have two or more projects) to see projects side by side. See "Comparing projects".' },
       { type: 'p', text: 'If you have no projects yet, the page shows a short message and a button to create your first project.' },
       { type: 'example', title: 'Example', text: 'Ayesha is an editor on two projects and owns one. All three appear on her Dashboard. Projects she was invited to but has not accepted yet do not appear here; they show in her notifications.' },
     ],
   },
 ];
 
+export const KEYBOARD_TOPICS = [
+  {
+    id: 'keyboard-shortcuts',
+    category: 'getting-started',
+    title: 'Keyboard shortcuts',
+    summary: 'Move around the app without the mouse.',
+    keywords: ['keyboard', 'shortcut', 'hotkey', 'keys', 'quick', 'fast', 'navigate'],
+    body: [
+      { type: 'p', text: 'These shortcuts work anywhere in the app, except while you are typing in a box.' },
+      {
+        type: 'list',
+        items: [
+          '/ : move the cursor to the search box.',
+          'g then d : go to the Dashboard.',
+          'g then w : go to My work.',
+          'g then s : go to Settings.',
+          '? : show the list of shortcuts.',
+        ],
+      },
+      { type: 'tip', text: 'Press g, then the second key, within about a second. For example, g then w opens My work.' },
+    ],
+  },
+];
+
 export const FINDING_THINGS_TOPICS = [
+  {
+    id: 'my-work',
+    category: 'finding-things',
+    title: 'My work',
+    summary: 'Every issue assigned to you, across all your projects, most urgent first.',
+    keywords: ['my work', 'assigned', 'mine', 'to do', 'tasks', 'due', 'overdue', 'my issues', 'inbox'],
+    body: [
+      { type: 'p', text: 'Open My work from the checklist icon in the top bar. It lists the open issues assigned to you, in three groups:' },
+      {
+        type: 'list',
+        items: [
+          'Overdue: the due date has passed.',
+          'Due in the next 7 days.',
+          'Later, or with no due date.',
+        ],
+      },
+      { type: 'p', text: 'Click an issue to open its project\'s Issue Registry. Closed issues are not listed, only counted. You only see issues in projects you still belong to.' },
+      { type: 'tip', text: 'Check My work at the start of each day, so overdue issues do not slip.' },
+    ],
+  },
   {
     id: 'searching',
     category: 'finding-things',

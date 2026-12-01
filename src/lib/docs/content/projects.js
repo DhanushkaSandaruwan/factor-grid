@@ -1,6 +1,25 @@
 /** Project topics: creating, setting up, viewing and deleting projects. */
 export const PROJECT_TOPICS = [
   {
+    id: 'compare-projects',
+    category: 'projects',
+    title: 'Comparing projects',
+    summary: 'See up to four projects side by side.',
+    keywords: ['compare', 'comparison', 'side by side', 'benchmark', 'projects table', 'metrics'],
+    body: [
+      { type: 'p', text: 'Click Compare on the Dashboard. Tick up to four projects, then click Compare. A table shows each project\'s setup and numbers in columns.' },
+      {
+        type: 'list',
+        items: [
+          'Setup: client, issue ID prefix, attribute and package counts, and the number of people.',
+          'Issues: total, open, closed, and the closed percentage.',
+          'Recommendations, requirements, and evidence or import files.',
+        ],
+      },
+      { type: 'tip', text: 'Use the project names in the table header to open each project.' },
+    ],
+  },
+  {
     id: 'new-project',
     category: 'projects',
     title: 'Creating a project',

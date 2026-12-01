@@ -6,6 +6,7 @@ import { BackButton } from '@/components/features/projects/back-button';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { cn } from 'cn';
+import { SavedViewsControl } from './saved-views-control';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -196,6 +197,7 @@ export function RegistryToolbar({ projectId, issues, projectPackages, filters, o
               Clear
             </Button>
           )}
+          <SavedViewsControl projectId={projectId} filters={filters} onApply={onFiltersChange} />
         </div>
       </div>
     </div>

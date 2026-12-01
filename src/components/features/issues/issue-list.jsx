@@ -152,7 +152,7 @@ export function IssueList({ issues, selectedIssue, onSelectIssue, selectable = f
         </div>
         <p className="text-foreground text-sm font-medium">No issues registered</p>
         <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
-          Click &quot;New Issue&quot; to register the first issue for this project.
+          Click New Issue to register the first one. Each issue gets an ID such as HF-001, and you can add recommendations and requirements to it.
         </p>
       </div>
     );

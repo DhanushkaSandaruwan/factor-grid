@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { findSimilarTitles } from '@/lib/duplicates';
 import { Plus, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ export function AddIssueDialog({
   nextIssueId,
   existingSources = [],
   existingStandards = [],
+  existingIssues = [],
   onIssueCreated,
   issue,
   onIssueUpdated,
@@ -52,6 +54,11 @@ export function AddIssueDialog({
   const [templateName, setTemplateName] = useState('');
   const [templateError, setTemplateError] = useState('');
   const [templateBusy, setTemplateBusy] = useState(false);
+  const [titleText, setTitleText] = useState('');
+  const similar = useMemo(
+    () => (isEdit ? [] : findSimilarTitles(titleText, existingIssues)),
+    [isEdit, titleText, existingIssues],
+  );
 
   // Pre-fill package selection (and clear stale errors) each time the
   // dialog opens.
@@ -110,6 +117,7 @@ export function AddIssueDialog({
     setTemplateError('');
     const template = templates.find((t) => t._id === id);
     setSeed((prev) => ({ key: prev.key + 1, values: template ?? {} }));
+    setTitleText(template?.title ?? '');
   }
 
   async function saveTemplate() {
@@ -313,12 +321,25 @@ export function AddIssueDialog({
               id="issue-title"
               name="title"
               defaultValue={initial('title')}
+              onChange={(e) => setTitleText(e.target.value)}
               placeholder="Brief description of the issue"
               required
               maxLength={200}
             />
             {errors.title && (
               <p className="text-destructive text-xs">{errors.title}</p>
+            )}
+            {similar.length > 0 && (
+              <p role="note" className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
+                Similar issue{similar.length > 1 ? 's' : ''} already registered:{' '}
+                {similar.map((issue, index) => (
+                  <span key={issue.issueId}>
+                    {index > 0 ? ', ' : ''}
+                    <span className="font-mono font-semibold">{issue.issueId}</span> {issue.title}
+                  </span>
+                ))}
+                . Check them before creating a duplicate.
+              </p>
             )}
           </div>
 

@@ -23,22 +23,32 @@ const serialize = (c) => ({
   createdAt: new Date(c.createdAt).toISOString(),
 });
 
-/** Comments on one issue, oldest first. */
-export async function listComments(projectId, issueId) {
+/**
+ * Comments on one issue (or on one of its requirements), oldest first.
+ * Issue-level discussion leaves out comments that belong to a requirement.
+ */
+export async function listComments(projectId, issueId, requirementId = null) {
   if (!mongoose.isValidObjectId(issueId)) return [];
   await connectToDatabase();
-  const docs = await IssueComment.find({ project: projectId, issue: issueId }).sort({ createdAt: 1 }).lean();
+  const scope = requirementId
+    ? { requirement: requirementId }
+    : { requirement: { $exists: false } };
+  const docs = await IssueComment.find({ project: projectId, issue: issueId, ...scope }).sort({ createdAt: 1 }).lean();
   return docs.map(serialize);
 }
 
 /** Post a comment. Returns { ok, comment } or { ok: false, errors }. */
-export async function addComment(projectId, issueId, clerkUserId, raw) {
+export async function addComment(projectId, issueId, clerkUserId, raw, requirementId = null) {
   const { body, error } = validateComment(raw);
   if (error) return { ok: false, errors: { body: error } };
+  if (requirementId && !mongoose.isValidObjectId(requirementId)) {
+    return { ok: false, errors: { body: 'That requirement could not be found.' } };
+  }
   await connectToDatabase();
   const doc = await IssueComment.create({
     project: projectId,
     issue: issueId,
+    ...(requirementId ? { requirement: requirementId } : {}),
     author: clerkUserId,
     authorName: await displayName(clerkUserId),
     body,

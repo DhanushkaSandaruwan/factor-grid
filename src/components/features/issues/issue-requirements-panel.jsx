@@ -156,6 +156,7 @@ export function IssueRequirementsPanel({
   selectedRecommendationId,
   onIssueUpdated,
   onLinksChanged,
+  canEdit = true,
 }) {
   const [dialog, setDialog] = useState(null); // null | { mode, requirement? }
   const [confirmTarget, setConfirmTarget] = useState(null);
@@ -212,7 +213,7 @@ export function IssueRequirementsPanel({
         <Button
           size="sm"
           variant="outline"
-          disabled={recommendations.length === 0}
+          disabled={recommendations.length === 0 || !canEdit}
           title={
             recommendations.length === 0
               ? 'Add a recommendation first.'
@@ -242,10 +243,10 @@ export function IssueRequirementsPanel({
         {rows.length === 0 ? (
           <div className="text-muted-foreground px-4 py-6 text-center text-xs">
             {recommendations.length === 0
-              ? 'No recommendations yet — add one first, then record its requirements.'
+              ? 'No recommendations yet. Add a recommendation first, then record the requirements that prove it.'
               : !selectedRecommendationId
                 ? 'Select a recommendation to view its requirements.'
-                : 'No requirements yet for this recommendation. Use "New Requirement" to add one.'}
+                : 'No requirements yet for this recommendation. Click New Requirement to add the first one.'}
           </div>
         ) : (
           rows.map((row) => (
@@ -260,6 +261,7 @@ export function IssueRequirementsPanel({
               projectPackages={projectPackages}
               projectIssues={projectIssues}
               onIssueUpdated={onIssueUpdated}
+              canEdit={canEdit}
               onLinksChanged={onLinksChanged}
               onEdit={() => setDialog({ mode: 'edit', requirement: row })}
               onDelete={() => setConfirmTarget(row)}

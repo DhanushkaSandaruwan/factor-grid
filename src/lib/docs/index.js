@@ -1,4 +1,4 @@
-import { GETTING_STARTED_TOPICS, FINDING_THINGS_TOPICS } from './content/getting-started';
+import { GETTING_STARTED_TOPICS, FINDING_THINGS_TOPICS, KEYBOARD_TOPICS } from './content/getting-started';
 import { PROJECT_TOPICS } from './content/projects';
 import { REGISTRY_TOPICS, RECOMMENDATION_TOPICS } from './content/registry';
 import { TEAM_TOPICS, NOTIFICATION_TOPICS } from './content/team';
@@ -23,6 +23,7 @@ export const DOC_CATEGORIES = [
 /** Every documentation topic, in order. Each one belongs to a category above. */
 export const DOC_TOPICS = [
   ...GETTING_STARTED_TOPICS,
+  ...KEYBOARD_TOPICS,
   ...FINDING_THINGS_TOPICS,
   ...PROJECT_TOPICS,
   ...REGISTRY_TOPICS,

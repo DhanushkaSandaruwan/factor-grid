@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { EmptyState } from '@/components/features/feedback/empty-state';
 
 /**
  * Baselines: frozen copies of the registry for reviews and audits. Editors can
@@ -82,7 +83,13 @@ export function BaselinesCard({ projectId, canEdit }) {
         ) : null}
         {error ? <p className="text-destructive text-xs">{error}</p> : null}
         {baselines === null ? <Spinner className="text-muted-foreground size-4" /> : null}
-        {baselines?.length === 0 ? <p className="text-muted-foreground text-xs">No baselines yet.</p> : null}
+        {baselines?.length === 0 ? (
+          <EmptyState
+            className="py-4"
+            title="No baselines yet"
+            description="A baseline freezes the project as it is today. Name it above and click Create baseline before a review or sign-off."
+          />
+        ) : null}
         <ul className="divide-border/70 divide-y">
           {(baselines ?? []).map((b) => (
             <li key={b._id} className="flex items-center justify-between gap-3 py-2">
