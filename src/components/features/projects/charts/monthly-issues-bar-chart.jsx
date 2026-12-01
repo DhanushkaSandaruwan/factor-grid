@@ -4,9 +4,9 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { AXIS_TICK, GRID_PROPS, LEGEND_TEXT_STYLE, TOOLTIP_STYLE } from './chart-theme';
 
 const SERIES = [
-  { key: 'open', label: 'Open', color: 'var(--status-open)' },
-  { key: 'closed', label: 'Closed', color: 'var(--status-closed)' },
-  { key: 'transferred', label: 'Transferred', color: 'var(--status-transferred)' },
+  { key: 'open', label: 'Open', color: 'var(--chart-open)' },
+  { key: 'closed', label: 'Closed', color: 'var(--chart-closed)' },
+  { key: 'transferred', label: 'Transferred', color: 'var(--chart-transferred)' },
 ];
 
 /**

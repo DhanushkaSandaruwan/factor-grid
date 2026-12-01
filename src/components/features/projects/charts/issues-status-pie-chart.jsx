@@ -3,7 +3,7 @@
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { LEGEND_TEXT_STYLE, TOOLTIP_STYLE } from './chart-theme';
 
-const STATUS_COLORS = ['var(--status-open)', 'var(--status-closed)', 'var(--status-transferred)'];
+const STATUS_COLORS = ['var(--chart-open)', 'var(--chart-closed)', 'var(--chart-transferred)'];
 
 /**
  * Issues report — status distribution (open, closed, transferred).

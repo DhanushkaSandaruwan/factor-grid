@@ -90,6 +90,11 @@
     --chart-3: #94a3b8;
     --chart-4: #334155;
     --chart-5: #0b1322;
+    /* Status colours for charts only. They reuse the platform's softer palette, so charts
+       stay calm; the badges and dots elsewhere keep the --status-* colours. */
+    --chart-open: var(--chart-1);
+    --chart-closed: var(--chart-2);
+    --chart-transferred: var(--chart-3);
     --sidebar: #ffffff;
     --sidebar-foreground: #0b1322;
     --sidebar-primary: #0369a1;
