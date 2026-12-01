@@ -1,5 +1,7 @@
 import { connectToDatabase } from '@/lib/db';
 import { DeploymentSettings } from '@/models/deployment-settings';
+import { UserProfile } from '@/models/user-profile';
+import { earliestProfileUserId } from '@/lib/admin-rules';
 
 const SETTINGS_ID = 'deployment';
 
@@ -33,6 +35,14 @@ export async function claimAdminIfNone(clerkUserId) {
 export async function isDeploymentAdmin(clerkUserId) {
   if (!clerkUserId) return false;
   await connectToDatabase();
-  const settings = await DeploymentSettings.findById(SETTINGS_ID).lean();
+  let settings = await DeploymentSettings.findById(SETTINGS_ID).lean();
+  if (!settings?.adminUserId) {
+    // Installations set up before the role existed have no administrator.
+    // The person who set up the installation (the earliest profile) gets it.
+    const profiles = await UserProfile.find({}).select('clerkUserId createdAt').sort({ createdAt: 1 }).limit(1).lean();
+    const candidate = earliestProfileUserId(profiles);
+    if (candidate) await claimAdminIfNone(candidate);
+    settings = await DeploymentSettings.findById(SETTINGS_ID).lean();
+  }
   return settings?.adminUserId === clerkUserId;
 }

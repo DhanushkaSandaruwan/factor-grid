@@ -31,7 +31,7 @@ export const AI_TOPICS = [
     summary: 'Set up the AI provider, its keys, its model and its tools.',
     keywords: ['settings', 'ai settings', 'api key', 'model', 'temperature', 'tokens', 'system prompt', 'tools', 'provider', 'groq'],
     body: [
-      { type: 'p', text: 'Open AI Settings with the gear icon in the top bar. Use the sidebar on the left to switch between sections.' },
+      { type: 'p', text: 'Open Settings with the gear icon in the top bar. Use the sidebar on the left to switch between sections: API keys, Model, System prompt, Tools and Organization.' },
       {
         type: 'list',
         items: [

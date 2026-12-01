@@ -37,10 +37,31 @@ export const GETTING_STARTED_TOPICS = [
           'Search box (wide screens): search projects and issues. See "Searching in HFDIR".',
           'New project (folder with a plus sign): start the new project wizard.',
           'Documentation (book icon): opens this help page. The help page is public, so you can also read it without signing in at /docs.',
-          'AI Settings (gear icon): configure the AI assistant. See "AI settings".',
+          'Settings (gear icon): the organization name and logo, and the AI assistant. See "Settings" and "Organization name and logo".',
           'Notifications (bell): mentions, due dates and project invitations. See "The notifications bell".',
         ],
       },
+    ],
+  },
+  {
+    id: 'organization-logo',
+    category: 'getting-started',
+    title: 'Organization name and logo',
+    summary: 'The name and logo shown at the top of every page. Only the administrator can change them.',
+    keywords: ['organization', 'company', 'logo', 'name', 'branding', 'brand', 'image', 'top bar', 'change logo', 'upload'],
+    body: [
+      { type: 'p', text: 'The organization name and logo appear in the top bar, for everyone who uses this installation.' },
+      {
+        type: 'steps',
+        items: [
+          'Open Settings with the gear icon in the top bar, then choose Organization on the left.',
+          'To change the name, type it and click Save name.',
+          'To change the logo, click Upload logo (or Replace logo), and choose a PNG, JPEG or WebP image.',
+          'To go back to the default logo, click Use default.',
+        ],
+      },
+      { type: 'list', items: ['Logos must be 2 MB or smaller.', 'A square image works best.', 'SVG files are not accepted.'] },
+      { type: 'warning', text: 'Only the deployment administrator (the first person who finished onboarding) can change the organization. Everyone else sees it read-only.' },
     ],
   },
   {

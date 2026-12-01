@@ -12,7 +12,7 @@ import { SearchBox } from '@/components/features/search/search-box';
  * Global top bar for authenticated app pages (excludes auth and onboarding).
  * Left: brand · Centre: search · Right: primary action, utilities and account.
  */
-export function TopBar({ companyName }) {
+export function TopBar({ companyName, logoSrc = '/logo-mark.svg' }) {
   return (
     <header className="surface-glass border-border/70 relative z-40 flex h-14 shrink-0 items-center gap-3 border-b px-4 sm:px-6">
       <Link
@@ -20,8 +20,8 @@ export function TopBar({ companyName }) {
         className="focus-ring flex min-w-0 items-center gap-2.5 rounded-lg"
         aria-label="Go to dashboard"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
-        <img src="/logo-mark.svg" alt="" className="shadow-soft size-7 shrink-0 rounded-lg" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded logo, served from our own API */}
+        <img src={logoSrc} alt="" className="shadow-soft size-7 shrink-0 rounded-lg object-contain" />
         <span className="text-foreground truncate text-sm font-semibold tracking-tight">{companyName}</span>
       </Link>
 
@@ -48,8 +48,8 @@ export function TopBar({ companyName }) {
         </Link>
         <Link
           href="/settings"
-          aria-label="AI Settings"
-          title="AI Settings"
+          aria-label="Settings"
+          title="Settings"
           className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
         >
           <Settings />

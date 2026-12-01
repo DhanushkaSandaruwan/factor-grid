@@ -8,6 +8,7 @@ import { ApiKeysSection } from './api-keys-section';
 import { ModelSection } from './model-section';
 import { SystemPromptSection } from './system-prompt-section';
 import { ToolsSection } from './tools-section';
+import { OrganizationSection } from './organization-section';
 
 /** Sections shown in the settings sidebar, in order. */
 const SECTIONS = [
@@ -15,6 +16,7 @@ const SECTIONS = [
   { id: 'model', label: 'Model' },
   { id: 'system-prompt', label: 'System prompt' },
   { id: 'tools', label: 'Tools' },
+  { id: 'organization', label: 'Organization' },
 ];
 
 /**
@@ -70,6 +72,8 @@ export function SettingsClient() {
         return <ModelSection settings={settings} onSettingsChange={setSettings} />;
       case 'system-prompt':
         return <SystemPromptSection settings={settings} onSettingsChange={setSettings} />;
+      case 'organization':
+        return <OrganizationSection />;
       case 'tools':
         return <ToolsSection settings={settings} onSettingsChange={setSettings} />;
       default:
@@ -84,9 +88,9 @@ export function SettingsClient() {
           <Sparkles className="size-5" />
         </span>
         <div>
-          <h1 className="text-foreground text-xl font-semibold tracking-tight">AI Settings</h1>
+          <h1 className="text-foreground text-xl font-semibold tracking-tight">Settings</h1>
           <p className="text-muted-foreground text-sm">
-            Configure the AI assistant — API keys, model, system prompt, and tools.
+            Organization name and logo, and the AI assistant's keys, model, system prompt and tools.
           </p>
         </div>
       </header>
