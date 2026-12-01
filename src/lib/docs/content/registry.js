@@ -98,9 +98,9 @@ export const REGISTRY_TOPICS = [
         type: 'steps',
         items: [
           'Set the Status, Type and Package filters the way you want them.',
-          'Click Save view, type a name (up to 60 characters), and click Save.',
-          'To return to it later, choose the name in the Saved views box. The filters are applied straight away.',
-          'To remove a view, choose it and click the trash icon next to the box.',
+          'Click the bookmark icon above the list. In the small panel, click Save current filters, type a name (up to 60 characters), and click Save.',
+          'To return to it later, click the bookmark icon and choose the name. The filters are applied straight away.',
+          'To remove a view, click the bookmark icon, choose the view, and click the trash icon in the panel.',
         ],
       },
       { type: 'tip', text: 'Give views names that say what they show, for example "My open requirements" or "Safety, overdue".' },
@@ -124,7 +124,7 @@ export const REGISTRY_TOPICS = [
       },
       { type: 'p', text: 'The counts at the top show totals for issues, recommendations, requirements and files, with open and closed numbers. The count next to the list shows how many issues match your filters.' },
       { type: 'example', title: 'Example', text: 'To see every open safety issue, set Status to open and Type to safety.' },
-      { type: 'tip', text: 'To keep a filter combination for later, use Save view. See "Saved views".' },
+      { type: 'tip', text: 'To keep a filter combination for later, use the bookmark icon and Save current filters. See "Saved views".' },
     ],
   },
   {
