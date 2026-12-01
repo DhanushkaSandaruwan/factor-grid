@@ -25,7 +25,7 @@ export function TopBar({ companyName }) {
         <span className="text-foreground truncate text-sm font-semibold tracking-tight">{companyName}</span>
       </Link>
 
-      <div className="mx-auto hidden md:block">
+      <div className="mx-auto hidden w-80 md:block lg:w-96">
         <SearchBox />
       </div>
 
