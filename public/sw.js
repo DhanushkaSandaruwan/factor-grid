@@ -4,7 +4,7 @@
 // assets). Pages and API responses are never cached, because they hold
 // per-user, per-project data. Offline, a navigation shows the offline page.
 
-const CACHE = 'factor-grid-shell-v1';
+const CACHE = 'factor-grid-shell-v2';
 const PRECACHE = [
   '/offline.html',
   '/icons/icon-192.png',

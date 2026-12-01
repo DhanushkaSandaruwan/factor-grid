@@ -95,6 +95,11 @@
     --chart-open: var(--chart-1);
     --chart-closed: var(--chart-2);
     --chart-transferred: var(--chart-3);
+
+    /* Button gradients: the platform's primary and accent colours, and soft neutral surfaces. */
+    --gradient-primary: linear-gradient(120deg, var(--primary), var(--chart-2));
+    --gradient-soft: linear-gradient(180deg, var(--card), var(--muted));
+    --gradient-danger: linear-gradient(120deg, #ef4444, #b91c1c);
     --sidebar: #ffffff;
     --sidebar-foreground: #0b1322;
     --sidebar-primary: #0369a1;

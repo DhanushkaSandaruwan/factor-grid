@@ -78,7 +78,7 @@ export function IssueDeleteDialog({ projectId, issue, onDeleted }) {
               keeps a record that the issue was deleted.
             </p>
             <div className="space-y-1.5">
-              <label htmlFor="delete-issue-confirm" className="text-xs font-medium">
+              <label htmlFor="delete-issue-confirm" className="mb-2 block text-xs font-medium">
                 To confirm, type <span className="font-mono">{issue.issueId}</span>
               </label>
               <Input
