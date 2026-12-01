@@ -107,7 +107,7 @@ export function RegistryToolbar({ projectId, issues, projectPackages, filters, o
 
         {/* Stats: issues | recommendations | requirements | evidence.
             Stays on the same line as the controls; scrolls sideways when narrow. */}
-        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+        <div className="-my-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1">
           <StatGroup title="Issues">
             <Metric label="Total" value={stats.total} total />
             <Metric label="Open" value={stats.open} dot="var(--chart-open)" />
