@@ -100,6 +100,8 @@
     --gradient-primary: linear-gradient(120deg, var(--primary), var(--chart-2));
     --gradient-soft: linear-gradient(180deg, var(--card), var(--muted));
     --gradient-danger: linear-gradient(120deg, #ef4444, #b91c1c);
+    /* Footer: a faint wash of the platform colours, so the text stays easy to read. */
+    --gradient-footer: linear-gradient(90deg, color-mix(in oklab, var(--primary) 7%, var(--card)), color-mix(in oklab, var(--chart-2) 7%, var(--card)));
     --sidebar: #ffffff;
     --sidebar-foreground: #0b1322;
     --sidebar-primary: #0369a1;

@@ -5,7 +5,7 @@ import { Download, X } from 'lucide-react';
 import { BackButton } from '@/components/features/projects/back-button';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
-import { InlineStat } from '@/components/ui/stat';
+import { cn } from 'cn';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -20,23 +20,30 @@ const TYPE_OPTIONS = [
   { value: 'both', label: 'Both' },
 ];
 
-/** A labelled group of inline stats, shown as a soft segment. */
+/** A compact group of figures for one kind of item, on a single line. */
 function StatGroup({ title, children }) {
   return (
-    <div className="bg-muted/60 ring-foreground/[0.05] flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-3 py-1.5 ring-1">
-      <span className="eyebrow mr-1 text-[0.6rem]">{title}</span>
-      {children}
+    <div className="bg-card ring-foreground/[0.06] shadow-soft flex items-center gap-3 rounded-lg px-3 py-1.5 ring-1">
+      <span className="eyebrow text-[0.6rem] leading-none whitespace-nowrap">{title}</span>
+      <div className="flex items-center gap-3 leading-none">{children}</div>
     </div>
   );
 }
 
 /**
- * Registry toolbar: back button, project-wide stats (issues, recommendations,
- * requirements, evidence) and the issue list filters with a clear-all action.
- * Stats always cover every issue in the project; filters only affect the list.
- *
- * @param {{ projectId: string, issues: object[], projectPackages: object[], filters: { status: string, type: string, packageId: string }, onFiltersChange: (filters: object) => void }} props
+ * One figure in a group, as "label value" on one line. Open and Closed get a
+ * colour dot that matches the charts. The total is shown in bold.
  */
+function Metric({ label, value, dot, total = false }) {
+  return (
+    <span className="flex items-center gap-1.5 leading-none whitespace-nowrap">
+      {dot ? <span className="size-1.5 shrink-0 rounded-full" style={{ background: dot }} aria-hidden="true" /> : null}
+      <span className="text-muted-foreground text-[0.7rem]">{label}</span>
+      <span className={cn('font-mono tabular-nums', total ? 'text-sm font-bold' : 'text-xs font-semibold')}>{value}</span>
+    </span>
+  );
+}
+
 export function RegistryToolbar({ projectId, issues, projectPackages, filters, onFiltersChange }) {
   const stats = useMemo(() => {
     let open = 0;
@@ -100,25 +107,25 @@ export function RegistryToolbar({ projectId, issues, projectPackages, filters, o
         {/* Stats: issues | recommendations | requirements | evidence */}
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2">
           <StatGroup title="Issues">
-            <InlineStat label="Total" value={stats.total} />
-            <InlineStat label="Open" value={stats.open} />
-            <InlineStat label="Closed" value={stats.closed} />
+            <Metric label="Total" value={stats.total} total />
+            <Metric label="Open" value={stats.open} dot="var(--chart-open)" />
+            <Metric label="Closed" value={stats.closed} dot="var(--chart-closed)" />
           </StatGroup>
 
-          <StatGroup title="Recs">
-            <InlineStat label="Total" value={stats.totalRecommendations} />
-            <InlineStat label="Open" value={stats.recommendationsOpen} />
-            <InlineStat label="Closed" value={stats.recommendationsClosed} />
+          <StatGroup title="Recommendations">
+            <Metric label="Total" value={stats.totalRecommendations} total />
+            <Metric label="Open" value={stats.recommendationsOpen} dot="var(--chart-open)" />
+            <Metric label="Closed" value={stats.recommendationsClosed} dot="var(--chart-closed)" />
           </StatGroup>
 
           <StatGroup title="Requirements">
-            <InlineStat label="Total" value={stats.totalRequirements} />
-            <InlineStat label="Open" value={stats.requirementsOpen} />
-            <InlineStat label="Closed" value={stats.requirementsClosed} />
+            <Metric label="Total" value={stats.totalRequirements} total />
+            <Metric label="Open" value={stats.requirementsOpen} dot="var(--chart-open)" />
+            <Metric label="Closed" value={stats.requirementsClosed} dot="var(--chart-closed)" />
           </StatGroup>
 
           <StatGroup title="Evidence">
-            <InlineStat label="Files" value={stats.evidence} />
+            <Metric label="Files" value={stats.evidence} total />
           </StatGroup>
         </div>
 
