@@ -125,6 +125,26 @@ function inviteUrl(token) {
 }
 
 /** Copy text to the clipboard; resolves to true when it worked. */
+const EMAIL_FAILURE_MESSAGES = {
+  email_not_configured: 'Email is not set up on this server, so no email was sent.',
+  app_url_not_configured: 'APP_URL is not set on this server, so no email was sent.',
+  project_not_found: 'The invitation email could not be prepared for this project.',
+};
+
+/**
+ * Turn the invite response's `email` result into a notice for the user.
+ * @param {{ sent: boolean, reason?: string } | undefined} result
+ * @param {string} address
+ * @returns {{ tone: 'success' | 'warning', text: string }}
+ */
+function describeEmailResult(result, address) {
+  if (result?.sent) {
+    return { tone: 'success', text: `Invitation email sent to ${address}.` };
+  }
+  const reason = EMAIL_FAILURE_MESSAGES[result?.reason] ?? 'The invitation email could not be sent.';
+  return { tone: 'warning', text: `${reason} Share the invitation link below instead.` };
+}
+
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -167,6 +187,7 @@ export function ProjectTeam({ projectId, team, canManage, isOwner = false }) {
   const [submitting, setSubmitting] = useState(false);
   const [createdLink, setCreatedLink] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [emailNotice, setEmailNotice] = useState(null);
 
   const setField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -210,6 +231,7 @@ export function ProjectTeam({ projectId, team, canManage, isOwner = false }) {
       const data = await response.json().catch(() => null);
       if (response.ok) {
         const member = data?.member;
+        setEmailNotice(describeEmailResult(data?.email, member?.email ?? form.email));
         if (member?.inviteToken) {
           setCreatedLink({
             name: `${member.firstName} ${member.lastName}`.trim(),
@@ -254,9 +276,9 @@ export function ProjectTeam({ projectId, team, canManage, isOwner = false }) {
                 <DialogHeader>
                   <DialogTitle>Invite a team member</DialogTitle>
                   <DialogDescription>
-                    They get an in-platform notification to accept or decline, and an invitation link is
-                    created for you to share. If the email belongs to a registered user, their details are
-                    filled in automatically.
+                    They get an email with the invitation, and an in-platform notification to accept or
+                    decline. An invitation link is also created for you to share. If the email belongs to a
+                    registered user, their details are filled in automatically.
                   </DialogDescription>
                 </DialogHeader>
                 <form className="space-y-4" onSubmit={handleSubmit}>
@@ -385,6 +407,26 @@ export function ProjectTeam({ projectId, team, canManage, isOwner = false }) {
         )}
       </CardHeader>
       <CardContent className="space-y-4">
+        {emailNotice ? (
+          <div
+            role="status"
+            className={
+              emailNotice.tone === 'success'
+                ? 'border-primary/30 bg-primary/5 text-foreground flex items-start justify-between gap-3 rounded-lg border p-3 text-sm'
+                : 'flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900'
+            }
+          >
+            <p className="flex items-start gap-2">
+              {emailNotice.tone === 'success' ? (
+                <Mail className="text-primary mt-0.5 size-4 shrink-0" />
+              ) : null}
+              <span>{emailNotice.text}</span>
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => setEmailNotice(null)}>
+              Dismiss
+            </Button>
+          </div>
+        ) : null}
         {createdLink ? (
           <div className="bg-accent/50 border-primary/30 space-y-2 rounded-lg border p-3">
             <p className="text-sm font-medium">Invitation link for {createdLink.name || createdLink.email}</p>

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getProjectById } from '@/lib/services/project-service';
 import { getProjectTeam, hasActiveMembership, inviteMember } from '@/lib/services/membership-service';
+import { sendProjectInvitationEmail } from '@/lib/services/invitation-email-service';
 
 /** GET /api/projects/[id]/members — list the project team. */
 export async function GET(request, { params }) {
@@ -63,7 +64,22 @@ export async function POST(request, { params }) {
       action: 'member.invited',
       summary: 'Invited a team member',
     });
-    return NextResponse.json({ member: result.member, registered: result.registered }, { status: 201 });
+    // Email is sent after the invitation is saved. A failed send is reported
+    // in the response but does not fail the invitation itself.
+    const project = await getProjectById(userId, id);
+    const email = project
+      ? await sendProjectInvitationEmail({
+          invitedBy: userId,
+          project,
+          membership: result.member,
+          registered: result.registered,
+        })
+      : { sent: false, reason: 'project_not_found' };
+
+    return NextResponse.json(
+      { member: result.member, registered: result.registered, email },
+      { status: 201 },
+    );
   } catch (error) {
     console.error('[api/projects/members] failed to invite member:', error);
     return NextResponse.json({ error: 'Failed to invite member' }, { status: 500 });
