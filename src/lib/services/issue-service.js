@@ -5,6 +5,11 @@ import { Issue } from '@/models/issue';
 import { Project } from '@/models/project';
 import { ProjectMembership } from '@/models/project-membership';
 import { collectFieldErrors } from './validation-utils';
+import { diffChanges } from '@/lib/change-log';
+import { normalizeStandards } from '@/lib/standards';
+
+/** Standards input: an array, or a comma-separated string from a text field. */
+const standardsInput = z.union([z.array(z.string()), z.string()]).optional().default([]);
 
 /* -----------------------------------------------------------------------
    Zod schemas
@@ -120,6 +125,9 @@ export async function createIssue(clerkUserId, projectId, issueIdPrefix, payload
     return { ok: false, errors: collectFieldErrors(parsed.error) };
   }
 
+  const standards = normalizeStandards(parsed.data.standards);
+  if (standards.error) return { ok: false, errors: { standards: standards.error } };
+
   const { number, displayId } = await getNextIssueNumber(projectId, issueIdPrefix);
 
   await connectToDatabase();
@@ -137,6 +145,7 @@ export async function createIssue(clerkUserId, projectId, issueIdPrefix, payload
     packages: validPackageIds,
     description: parsed.data.description,
     consequences: parsed.data.consequences,
+    standards: standards.standards,
     status: 'open',
     createdBy: clerkUserId,
   });
@@ -152,6 +161,7 @@ const updateIssueSchema = z.object({
     .max(200, 'Title must be 200 characters or fewer'),
   source: z.string().trim().max(200, 'Source must be 200 characters or fewer').optional().default(''),
   packageIds: z.array(z.string()).optional().default([]),
+  standards: standardsInput,
   description: z
     .string()
     .trim()
@@ -165,6 +175,19 @@ const updateIssueSchema = z.object({
     .optional()
     .default(''),
 });
+
+/** The tracked fields of an issue, as plain values, for change detection. */
+function trackedSnapshot(issue) {
+  return {
+    title: issue.title ?? '',
+    source: issue.source ?? '',
+    description: issue.description ?? '',
+    consequences: issue.consequences ?? '',
+    packages: (issue.packages ?? []).map((pkg) => pkg?.packageId ?? String(pkg)),
+    standards: issue.standards ?? [],
+    issueType: issue.issueType ?? '',
+  };
+}
 
 /**
  * Update the editable fields of an existing issue (title, source, packages,
@@ -183,18 +206,23 @@ export async function updateIssue(issueId, projectId, payload) {
   const issue = await Issue.findOne({
     _id: new mongoose.Types.ObjectId(issueId),
     project: new mongoose.Types.ObjectId(projectId),
-  });
+  }).populate('packages', 'packageId');
   if (!issue) return null;
 
   const parsed = updateIssueSchema.safeParse(payload);
   if (!parsed.success) {
     return { ok: false, errors: collectFieldErrors(parsed.error) };
   }
+  const standards = normalizeStandards(parsed.data.standards);
+  if (standards.error) return { ok: false, errors: { standards: standards.error } };
+
+  const before = trackedSnapshot(issue.toObject());
 
   issue.title = parsed.data.title;
   issue.source = parsed.data.source;
   issue.description = parsed.data.description;
   issue.consequences = parsed.data.consequences;
+  issue.standards = standards.standards;
   issue.packages = parsed.data.packageIds
     .filter((id) => mongoose.isValidObjectId(id))
     .map((id) => new mongoose.Types.ObjectId(id));
@@ -202,7 +230,8 @@ export async function updateIssue(issueId, projectId, payload) {
   await issue.save();
 
   const fresh = await Issue.findOne({ _id: issue._id }).populate('packages', 'packageId description').lean();
-  return { ok: true, issue: toSerializable(fresh) };
+  const changes = diffChanges(before, trackedSnapshot(fresh));
+  return { ok: true, issue: toSerializable(fresh), changes };
 }
 
 const issueTypeSchema = z.object({
@@ -228,15 +257,16 @@ export async function updateIssueType(issueId, projectId, payload) {
     return { ok: false, errors: collectFieldErrors(parsed.error) };
   }
 
-  const issue = await Issue.findOneAndUpdate(
-    { _id: new mongoose.Types.ObjectId(issueId), project: new mongoose.Types.ObjectId(projectId) },
-    { issueType: parsed.data.issueType },
-    { new: true },
-  )
+  const scope = { _id: new mongoose.Types.ObjectId(issueId), project: new mongoose.Types.ObjectId(projectId) };
+  const previous = await Issue.findOne(scope).select('issueType').lean();
+  if (!previous) return null;
+
+  const issue = await Issue.findOneAndUpdate(scope, { issueType: parsed.data.issueType }, { new: true })
     .populate('packages', 'packageId description')
     .lean();
   if (!issue) return null;
-  return { ok: true, issue: toSerializable(issue) };
+  const changes = diffChanges({ issueType: previous.issueType ?? '' }, { issueType: issue.issueType ?? '' });
+  return { ok: true, issue: toSerializable(issue), changes };
 }
 
 /**

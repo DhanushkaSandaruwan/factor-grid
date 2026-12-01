@@ -72,6 +72,12 @@ export default async function ProjectPage({ params }) {
             >
               Activity
             </Link>
+            <Link
+              href={`/projects/${String(project._id)}/traceability`}
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
+              Traceability
+            </Link>
           </div>
           {canEdit && (
             <div className="flex items-center gap-2">

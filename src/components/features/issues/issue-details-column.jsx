@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { AddIssueDialog } from './add-issue-dialog';
 import { IssueWorkflowRow } from './issue-workflow-row';
 import { IssueCommentsDialog } from './issue-comments-dialog';
+import { IssueHistoryDialog } from './issue-history-dialog';
 import { IssueAiDialog } from './issue-ai-dialog';
 
 /**
@@ -176,10 +177,17 @@ export function IssueDetailsColumn({ issue, projectId, projectPackages, people =
       />
       <IssueTypeRow key={issue._id} issue={issue} projectId={projectId} onIssueUpdated={onIssueUpdated} />
       <IssueCommentsDialog projectId={projectId} issueId={issue._id} issueCode={issue.issueId} />
+      <IssueHistoryDialog projectId={projectId} issueId={issue._id} issueCode={issue.issueId} />
       <IssueAiDialog projectId={projectId} issue={issue} onIssueUpdated={onIssueUpdated} />
       <DetailRow label="Description" content={issue.description} onEdit={() => setEditOpen(true)} />
       <div className="border-border/70 border-t" />
       <DetailRow label="Consequences" content={issue.consequences} onEdit={() => setEditOpen(true)} />
+      <div className="border-border/70 border-t" />
+      <DetailRow
+        label="Standards"
+        content={(issue.standards ?? []).join(', ')}
+        onEdit={() => setEditOpen(true)}
+      />
       <AddIssueDialog
         projectId={projectId}
         projectPackages={projectPackages}

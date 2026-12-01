@@ -24,6 +24,12 @@ const auditEventSchema = new mongoose.Schema({
   /** Human-readable one-line description of the change. */
   summary: { type: String, required: true, maxlength: 500 },
 
+  /** Field-level changes for edits: what the value was and what it became. */
+  changes: {
+    type: [{ field: String, label: String, from: String, to: String, _id: false }],
+    default: [],
+  },
+
   createdAt: { type: Date, default: Date.now, index: true },
 });
 

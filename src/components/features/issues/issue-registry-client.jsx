@@ -8,6 +8,7 @@ import { IssueRequirementsPanel } from './issue-requirements-panel';
 import { IssueAttributesPanel } from './issue-attributes-panel';
 import { AddIssueDialog } from './add-issue-dialog';
 import { RegistryToolbar } from './registry-toolbar';
+import { BulkActionBar } from './bulk-action-bar';
 
 const DEFAULT_FILTERS = { status: 'all', type: 'all', packageId: 'all' };
 
@@ -40,6 +41,10 @@ export function IssueRegistryClient({
   const [selectedIssue, setSelectedIssue] = useState(null);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [selectedRecommendationId, setSelectedRecommendationId] = useState(null);
+  // Issues ticked for a bulk change (editors only).
+  const [checkedIds, setCheckedIds] = useState(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkMessage, setBulkMessage] = useState('');
 
   // Next display ID derived from state so it advances after each creation.
   const nextIssueId = useMemo(() => {
@@ -56,6 +61,18 @@ export function IssueRegistryClient({
       if (source) unique.add(source);
     }
     return [...unique].sort((a, b) => a.localeCompare(b));
+  }, [issues]);
+
+  // Standards already used on this project's issues, offered as suggestions.
+  const existingStandards = useMemo(() => {
+    const unique = new Map();
+    for (const issue of issues) {
+      for (const standard of issue.standards ?? []) {
+        const key = standard.toLowerCase();
+        if (!unique.has(key)) unique.set(key, standard);
+      }
+    }
+    return [...unique.values()].sort((a, b) => a.localeCompare(b));
   }, [issues]);
 
   // Issues visible in the list after applying the toolbar filters.
@@ -81,6 +98,48 @@ export function IssueRegistryClient({
     setSelectedIssue(isDeselect ? null : issue);
     // Default to the issue's first recommendation so its requirements load.
     setSelectedRecommendationId(isDeselect ? null : (issue.recommendations?.[0]?._id ?? null));
+  }
+
+  function toggleChecked(issueId) {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(issueId)) next.delete(issueId);
+      else next.add(issueId);
+      return next;
+    });
+  }
+
+  async function applyBulk(action, value) {
+    const issueIds = [...checkedIds];
+    if (issueIds.length === 0) return;
+    setBulkBusy(true);
+    setBulkMessage('');
+    try {
+      const res = await fetch(`/api/projects/${projectId}/issues/bulk`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ issueIds, action, value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBulkMessage(data.errors ? Object.values(data.errors).join(' ') : data.error ?? 'Bulk change failed.');
+        return;
+      }
+      const updated = new Map((data.issues ?? []).map((issue) => [issue._id, issue]));
+      setIssues((prev) => prev.map((issue) => updated.get(issue._id) ?? issue));
+      setSelectedIssue((prev) => (prev && updated.has(prev._id) ? updated.get(prev._id) : prev));
+      setCheckedIds(new Set((data.failed ?? []).map((f) => f.issueId)));
+      const failed = data.failed?.length ?? 0;
+      setBulkMessage(
+        failed
+          ? `${data.updatedCount} updated. ${failed} could not be changed: ${data.failed[0].error}`
+          : `${data.updatedCount} issue(s) updated.`,
+      );
+    } catch {
+      setBulkMessage('Bulk change failed. Please try again.');
+    } finally {
+      setBulkBusy(false);
+    }
   }
 
   function handleIssueCreated(issue) {
@@ -135,15 +194,34 @@ export function IssueRegistryClient({
                   projectPackages={projectPackages}
                   nextIssueId={nextIssueId}
                   existingSources={existingSources}
+                  existingStandards={existingStandards}
                   onIssueCreated={handleIssueCreated}
                 />
               </div>
+
+              {canEdit && (
+                <BulkActionBar
+                  count={checkedIds.size}
+                  people={people}
+                  busy={bulkBusy}
+                  onApply={applyBulk}
+                  onClear={() => setCheckedIds(new Set())}
+                />
+              )}
+              {canEdit && bulkMessage && (
+                <p role="status" className="text-muted-foreground border-border/70 border-b px-4 py-2 text-xs">
+                  {bulkMessage}
+                </p>
+              )}
 
               <div className="scrollbar-refined flex-1 overflow-y-auto">
                 <IssueList
                   issues={filteredIssues}
                   selectedIssue={selectedIssue}
                   onSelectIssue={handleSelectIssue}
+                  selectable={canEdit}
+                  selectedIds={checkedIds}
+                  onToggleCheck={toggleChecked}
                 />
               </div>
             </div>

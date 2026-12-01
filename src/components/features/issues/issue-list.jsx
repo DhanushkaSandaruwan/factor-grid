@@ -21,7 +21,7 @@ function DetailLabel({ children }) {
   return <p className="eyebrow text-[0.6rem]">{children}</p>;
 }
 
-function IssueRow({ issue, isSelected, onSelectIssue }) {
+function IssueRow({ issue, isSelected, onSelectIssue, selectable = false, checked = false, onToggleCheck }) {
   const [expanded, setExpanded] = useState(false);
   const cfg = STATUS_CONFIG[issue.status] ?? STATUS_CONFIG.open;
   const StatusIcon = cfg.icon;
@@ -55,6 +55,17 @@ function IssueRow({ issue, isSelected, onSelectIssue }) {
           isSelected ? 'bg-accent/50' : 'hover:bg-muted/50',
         )}
       >
+        {selectable && (
+          <input
+            type="checkbox"
+            checked={checked}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            onChange={() => onToggleCheck(issue._id)}
+            aria-label={`Select ${issue.issueId}`}
+            className="mt-1 size-3.5 shrink-0 cursor-pointer accent-primary"
+          />
+        )}
         <span className={cn('mt-1.5 size-1.5 shrink-0 rounded-full', cfg.dot)} />
 
         <div className="min-w-0 flex-1">
@@ -132,7 +143,7 @@ function IssueRow({ issue, isSelected, onSelectIssue }) {
  *
  * @param {{ issues: object[], selectedIssue: object|null, onSelectIssue: (issue) => void }} props
  */
-export function IssueList({ issues, selectedIssue, onSelectIssue }) {
+export function IssueList({ issues, selectedIssue, onSelectIssue, selectable = false, selectedIds, onToggleCheck }) {
   if (issues.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
@@ -155,6 +166,9 @@ export function IssueList({ issues, selectedIssue, onSelectIssue }) {
           issue={issue}
           isSelected={selectedIssue?._id === issue._id}
           onSelectIssue={onSelectIssue}
+          selectable={selectable}
+          checked={selectedIds?.has(issue._id) ?? false}
+          onToggleCheck={onToggleCheck}
         />
       ))}
     </div>

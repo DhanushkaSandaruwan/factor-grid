@@ -84,6 +84,7 @@ export default async function ProjectReportPage({ params }) {
             <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs sm:grid-cols-4">
               <Meta label="Assignee" value={issue.assignee || '—'} />
               <Meta label="Due" value={day(issue.dueDate)} />
+              <Meta label="Standards" value={(issue.standards ?? []).join(', ') || '—'} />
               <Meta
                 label="Closed"
                 value={issue.closedAt ? `${day(issue.closedAt)} · ${issue.closedByName}` : '—'}

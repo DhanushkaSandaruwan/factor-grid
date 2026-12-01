@@ -10,6 +10,7 @@ import {
   deleteIssue,
 } from '@/lib/services/issue-service';
 import { isDerivedHfAttribute } from '@/lib/attribute-rules';
+import { summarizeChanges } from '@/lib/change-log';
 
 /**
  * PATCH /api/projects/[id]/issues/[issueId]
@@ -50,13 +51,16 @@ export async function PATCH(request, { params }) {
     if (!result.ok) {
       return NextResponse.json({ errors: result.errors }, { status: 400 });
     }
-    await recordAudit({
-      projectId: id,
-      issueId: issueId,
-      actor: userId,
-      action: 'issue.type_changed',
-      summary: `Set issue type to ${body.issueType}`,
-    });
+    if (result.changes.length > 0) {
+      await recordAudit({
+        projectId: id,
+        issueId: issueId,
+        actor: userId,
+        action: 'issue.type_changed',
+        summary: summarizeChanges(result.changes),
+        changes: result.changes,
+      });
+    }
     return NextResponse.json({ issue: result.issue });
   }
 
@@ -71,17 +75,20 @@ export async function PATCH(request, { params }) {
     }
     if (!result) return NextResponse.json({ error: 'Issue not found' }, { status: 404 });
     if (!result.ok) return NextResponse.json({ errors: result.errors }, { status: 400 });
-    await recordAudit({
-      projectId: id,
-      issueId,
-      actor: userId,
-      action: 'issue.workflow',
-      summary: result.summary,
-    });
+    if (result.changes.length > 0) {
+      await recordAudit({
+        projectId: id,
+        issueId,
+        actor: userId,
+        action: 'issue.workflow',
+        summary: result.summary,
+        changes: result.changes,
+      });
+    }
     return NextResponse.json({ issue: result.issue });
   }
 
-  const isFieldUpdate = ['title', 'source', 'description', 'consequences', 'packageIds'].some(
+  const isFieldUpdate = ['title', 'source', 'description', 'consequences', 'packageIds', 'standards'].some(
     (key) => body[key] !== undefined,
   );
 
@@ -99,15 +106,16 @@ export async function PATCH(request, { params }) {
     if (!result.ok) {
       return NextResponse.json({ errors: result.errors }, { status: 400 });
     }
-    await recordAudit({
-      projectId: id,
-      issueId: issueId,
-      actor: userId,
-      action: 'issue.updated',
-      summary: `Updated ${Object.keys(body)
-        .filter((k) => ['title', 'source', 'description', 'consequences', 'packageIds'].includes(k))
-        .join(', ')}`,
-    });
+    if (result.changes.length > 0) {
+      await recordAudit({
+        projectId: id,
+        issueId: issueId,
+        actor: userId,
+        action: 'issue.updated',
+        summary: summarizeChanges(result.changes),
+        changes: result.changes,
+      });
+    }
     return NextResponse.json({ issue: result.issue });
   }
 

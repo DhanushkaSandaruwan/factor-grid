@@ -50,6 +50,7 @@ export async function addComment(projectId, issueId, clerkUserId, raw) {
     actor: clerkUserId,
     actorName: doc.authorName,
     mentions: doc.mentions,
+    message: doc.body,
   });
   return { ok: true, comment: serialize(doc.toObject()) };
 }

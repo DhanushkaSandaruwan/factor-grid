@@ -56,6 +56,9 @@ const issueSchema = new mongoose.Schema(
       index: true,
     },
 
+    /** Standards clauses this issue relates to, e.g. "ISO 9241-210 §6.2". */
+    standards: { type: [String], default: [] },
+
     /** Clerk user id of the project member responsible for the issue (empty when unassigned). */
     assigneeId: { type: String, default: '', index: true },
 

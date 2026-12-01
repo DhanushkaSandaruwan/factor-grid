@@ -6,6 +6,7 @@ import { UserProfile } from '@/models/user-profile';
 import { Issue } from '@/models/issue';
 import { Notification } from '@/models/notification';
 import { matchPerson } from '@/lib/mention-match';
+import { emailMention } from './notification-email-service';
 
 /** Issues due within this many days get a "due soon" reminder. */
 export const DUE_SOON_DAYS = 3;
@@ -45,7 +46,7 @@ export async function projectPeople(project) {
  * author themselves are skipped. Never throws: a failed notification must not
  * undo the comment.
  */
-export async function notifyMentions({ projectId, issueId, actor, actorName, mentions }) {
+export async function notifyMentions({ projectId, issueId, actor, actorName, mentions, message = '' }) {
   try {
     if (!mentions?.length) return;
     await connectToDatabase();
@@ -59,7 +60,7 @@ export async function notifyMentions({ projectId, issueId, actor, actorName, men
     }
     if (recipients.size === 0) return;
 
-    const issue = await Issue.findById(issueId).select('issueId').lean();
+    const issue = await Issue.findById(issueId).select('issueId title').lean();
     const code = issue?.issueId ?? 'an issue';
     await Notification.insertMany(
       [...recipients].map((recipient) => ({
@@ -71,6 +72,18 @@ export async function notifyMentions({ projectId, issueId, actor, actorName, men
         link: `/projects/${projectId}/registry`,
       })),
     );
+
+    for (const recipientId of recipients) {
+      await emailMention({
+        recipientId,
+        actorName,
+        projectId: String(projectId),
+        projectTitle: project.title,
+        issueCode: code,
+        issueTitle: issue?.title ?? '',
+        message,
+      });
+    }
   } catch (error) {
     console.error('[notifications] mention failed:', error);
   }

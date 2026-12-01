@@ -10,6 +10,8 @@
  * decides who can see it.
  */
 
+import { escapeHtml } from './escape';
+
 const ROLE_LABELS = {
   editor: 'Editor: can view and change project data',
   viewer: 'Viewer: can view project data',
@@ -27,19 +29,7 @@ const BRAND = {
   tint: '#eef2ff',
 };
 
-/**
- * Escape a value for safe use in HTML text and attribute content.
- * @param {unknown} value
- * @returns {string}
- */
-export function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+export { escapeHtml };
 
 /**
  * @typedef {object} ProjectInvitationInput
