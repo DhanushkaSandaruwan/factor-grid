@@ -140,3 +140,34 @@ export function buildDigestEmail(input) {
 function greetingFor(name) {
   return name?.trim() ? `Hi ${name.trim()},` : 'Hello,';
 }
+
+/**
+ * Sent to everyone on a project when the owner deletes it.
+ * @param {{ projectTitle: string, deletedByName: string, deletedAt: string, recipientName?: string }} input
+ */
+export function buildProjectDeletedEmail(input) {
+  return renderEmail({
+    subject: `${input.projectTitle} was deleted by ${input.deletedByName}`,
+    greeting: greetingFor(input.recipientName),
+    heading: `Project deleted: ${input.projectTitle}`,
+    blocks: [
+      {
+        type: 'paragraph',
+        text: `${input.deletedByName} deleted the project "${input.projectTitle}" on ${input.deletedAt}.`,
+      },
+      {
+        type: 'rows',
+        rows: [
+          { label: 'Project', value: input.projectTitle },
+          { label: 'Deleted by', value: input.deletedByName },
+          { label: 'Deleted on', value: input.deletedAt },
+        ],
+      },
+      {
+        type: 'paragraph',
+        text: 'You no longer have access to this project. Its issues, requirements, files, comments and history have been permanently removed and cannot be recovered. Any pending invitation to it has been cancelled.',
+      },
+    ],
+    footer: 'You are receiving this because you were a member of, or were invited to, this project in HFDIR.',
+  });
+}

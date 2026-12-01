@@ -6,7 +6,8 @@ import { getProjectById } from '@/lib/services/project-service';
 import { hasActiveMembership } from '@/lib/services/membership-service';
 import { BackButton } from '@/components/features/projects/back-button';
 import { NewProjectWizard } from '@/components/features/projects/new-project-wizard';
-import { DeleteProjectZone } from '@/components/features/projects/delete-project-zone';
+import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 
 export const metadata = {
   title: 'Edit Project',
@@ -54,7 +55,20 @@ export default async function EditProjectPage({ params }) {
         />
         {String(project.createdBy) === userId ? (
           <div className="mt-8">
-            <DeleteProjectZone projectId={String(project._id)} title={project.title} />
+            <div className="border-destructive/30 flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4">
+              <div className="min-w-0">
+                <p className="text-destructive text-sm font-medium">Delete project</p>
+                <p className="text-muted-foreground text-xs">
+                  Permanently remove this project and everything in it. Only the owner can do this.
+                </p>
+              </div>
+              <Link
+                href={`/projects/${String(project._id)}/delete`}
+                className={buttonVariants({ variant: 'destructive', size: 'sm' })}
+              >
+                Delete project
+              </Link>
+            </div>
           </div>
         ) : null}
       </div>

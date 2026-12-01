@@ -5,6 +5,7 @@ import { EmailLog } from '@/models/email-log';
 import {
   buildAssignedEmail,
   buildMentionEmail,
+  buildProjectDeletedEmail,
   buildStatusChangedEmail,
 } from '@/lib/email-templates/notification-email';
 
@@ -123,4 +124,53 @@ export function emailStatusChanged(input) {
     (contact) => buildStatusChangedEmail({ ...input, recipientName: contact.firstName, appUrl }),
     'status_changed',
   );
+}
+
+/**
+ * Tell one address that a project was deleted. Returns true when sent.
+ * Does not depend on a Clerk account, so it also reaches pending invitees.
+ * @param {{ email: string, firstName?: string, projectTitle: string, deletedByName: string, deletedAt: string }} input
+ */
+export async function emailProjectDeleted(input) {
+  if (!isEmailConfigured()) return false;
+  try {
+    const content = buildProjectDeletedEmail({
+      projectTitle: input.projectTitle,
+      deletedByName: input.deletedByName,
+      deletedAt: input.deletedAt,
+      recipientName: input.firstName,
+    });
+    await sendEmail({
+      to: input.email,
+      subject: content.subject,
+      html: content.html,
+      text: content.text,
+      tags: [{ name: 'category', value: 'project_deleted' }],
+    });
+    return true;
+  } catch (error) {
+    console.error('[notification-email] failed to send project-deleted email:', error);
+    return false;
+  }
+}
+
+/**
+ * Email everyone on a project that it was deleted. Each address is tried on
+ * its own, so one bad address does not stop the rest.
+ * @param {{ recipients: { email: string, firstName?: string }[], projectTitle: string, deletedByName: string, deletedAt: string }} input
+ * @returns {Promise<{ sent: number, failed: number }>}
+ */
+export async function notifyProjectDeleted({ recipients, projectTitle, deletedByName, deletedAt }) {
+  let sent = 0;
+  let failed = 0;
+  const seen = new Set();
+  for (const recipient of recipients) {
+    const address = recipient.email.trim().toLowerCase();
+    if (seen.has(address)) continue;
+    seen.add(address);
+    const ok = await emailProjectDeleted({ ...recipient, projectTitle, deletedByName, deletedAt });
+    if (ok) sent += 1;
+    else failed += 1;
+  }
+  return { sent, failed };
 }

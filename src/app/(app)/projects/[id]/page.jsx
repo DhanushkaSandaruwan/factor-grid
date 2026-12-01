@@ -95,6 +95,14 @@ export default async function ProjectPage({ params }) {
                 <Pencil data-icon="inline-start" />
                 Edit project
               </Link>
+              {isOwner ? (
+                <Link
+                  href={`/projects/${String(project._id)}/delete`}
+                  className={buttonVariants({ variant: 'destructive', size: 'sm' })}
+                >
+                  Delete
+                </Link>
+              ) : null}
             </div>
           )}
         </header>

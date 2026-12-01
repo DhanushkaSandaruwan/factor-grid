@@ -11,6 +11,9 @@ import { Notification } from '@/models/notification';
 import { ProjectBaseline } from '@/models/project-baseline';
 import { AuditEvent } from '@/models/audit-event';
 import { ImportBatch } from '@/models/import-batch';
+import { IssueTemplate } from '@/models/issue-template';
+import { getUserContact, notifyProjectDeleted } from './notification-email-service';
+import { getUserProfile } from './user-profile-service';
 import { isR2Configured } from '@/lib/r2';
 import { deleteObject } from './storage-service';
 import { resolveAttributeSelections } from './attribute-option-service';
@@ -244,12 +247,60 @@ export async function updateProject(clerkUserId, projectId, payload) {
   return { ok: true, project: updated };
 }
 
+/** Name for a user in messages, falling back to a neutral label. */
+async function displayNameFor(clerkUserId) {
+  try {
+    const profile = await getUserProfile(clerkUserId);
+    return [profile?.firstName, profile?.lastName].filter(Boolean).join(' ').trim() || 'The project owner';
+  } catch {
+    return 'The project owner';
+  }
+}
+
 /**
- * Delete a project and all of its issues, links, and media files.
- * Only the owner may delete.
+ * How much a project holds, so the owner can see what deleting it removes.
+ * Owner only; the caller checks access.
+ * @param {string} projectId
+ * @returns {Promise<{ issues: number, requirements: number, files: number, comments: number, baselines: number, links: number, members: number, invitations: number, templates: number, imports: number }>}
+ */
+export async function getProjectDeletionSummary(projectId) {
+  await connectToDatabase();
+  const id = new mongoose.Types.ObjectId(projectId);
+  const [issues, requirements, files, comments, baselines, links, members, invitations, templates, imports] =
+    await Promise.all([
+      Issue.countDocuments({ project: id }),
+      Issue.aggregate([
+        { $match: { project: id } },
+        { $unwind: '$recommendations' },
+        { $unwind: { path: '$recommendations.requirements', preserveNullAndEmptyArrays: false } },
+        { $count: 'count' },
+      ]).then((rows) => rows[0]?.count ?? 0),
+      MediaFile.countDocuments({ project: id }),
+      IssueComment.countDocuments({ project: id }),
+      ProjectBaseline.countDocuments({ project: id }),
+      Link.countDocuments({ project: id }),
+      ProjectMembership.countDocuments({ project: id, status: 'active' }),
+      ProjectMembership.countDocuments({ project: id, status: 'invited' }),
+      IssueTemplate.countDocuments({ project: id }),
+      ImportBatch.countDocuments({ project: id }),
+    ]);
+  return { issues, requirements, files, comments, baselines, links, members, invitations, templates, imports };
+}
+
+/**
+ * Delete a project and everything that belongs to it: issues, requirements,
+ * evidence and import files in storage, links, comments, baselines, templates,
+ * notifications, activity log and memberships. Only the owner may delete.
+ *
+ * Order: stored files first (if that fails, nothing else is touched), then the
+ * database records, then the emails. Everyone who had access (active members,
+ * pending invitees and the owner) is emailed once the project is gone.
+ *
+ * Reusable packages are not deleted: they can be attached to other projects.
+ *
  * @param {string} clerkUserId
  * @param {string} projectId
- * @returns {Promise<{ok: true} | {ok: false, code: string}>}
+ * @returns {Promise<{ok: true, notified: number, notifyFailed: number} | {ok: false, code: string}>}
  */
 export async function deleteProject(clerkUserId, projectId) {
   if (!mongoose.isValidObjectId(projectId)) {
@@ -266,6 +317,23 @@ export async function deleteProject(clerkUserId, projectId) {
   }
 
   const projectObjectId = new mongoose.Types.ObjectId(projectId);
+
+  // Who must hear about it. Captured now, before the membership records go.
+  const memberships = await ProjectMembership.find({
+    project: projectObjectId,
+    status: { $in: ['active', 'invited'] },
+  })
+    .select('email firstName')
+    .lean();
+  const recipients = memberships
+    .filter((m) => m.email)
+    .map((m) => ({ email: m.email, firstName: m.firstName }));
+  const owner = await getUserContact(project.createdBy);
+  if (owner?.email && !recipients.some((r) => r.email.toLowerCase() === owner.email.toLowerCase())) {
+    recipients.push({ email: owner.email, firstName: owner.firstName });
+  }
+  const deletedByName = await displayNameFor(clerkUserId);
+  const deletedAt = new Date().toISOString().slice(0, 10);
 
   // Remove stored files first. If storage refuses, keep the project so the
   // owner can retry; nothing is left pointing at deleted files.
@@ -286,6 +354,7 @@ export async function deleteProject(clerkUserId, projectId) {
   await Promise.all([
     Issue.deleteMany({ project: projectObjectId }),
     IssueComment.deleteMany({ project: projectObjectId }),
+    IssueTemplate.deleteMany({ project: projectObjectId }),
     Notification.deleteMany({ project: projectObjectId }),
     ProjectBaseline.deleteMany({ project: projectObjectId }),
     AuditEvent.deleteMany({ project: projectObjectId }),
@@ -297,5 +366,13 @@ export async function deleteProject(clerkUserId, projectId) {
 
   await Project.findByIdAndDelete(projectObjectId);
 
-  return { ok: true };
+  // The project is gone, so it is now safe to tell people.
+  const notice = await notifyProjectDeleted({
+    recipients,
+    projectTitle: project.title,
+    deletedByName,
+    deletedAt,
+  });
+
+  return { ok: true, notified: notice.sent, notifyFailed: notice.failed };
 }

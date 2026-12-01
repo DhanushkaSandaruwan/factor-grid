@@ -79,3 +79,18 @@ test('greeting falls back when the recipient name is missing', () => {
   const mail = buildDigestEmail({ projects: [], weekLabel: 'w', appUrl });
   assert.match(mail.text, /^Hello,/);
 });
+
+test('project-deleted email names the project and who deleted it', async () => {
+  const { buildProjectDeletedEmail } = await import('@/lib/email-templates/notification-email');
+  const mail = buildProjectDeletedEmail({
+    projectTitle: 'Cockpit <Review>',
+    deletedByName: 'Ayesha Perera',
+    deletedAt: '2026-12-01',
+    recipientName: 'Nimal',
+  });
+  assert.equal(mail.subject, 'Cockpit <Review> was deleted by Ayesha Perera');
+  assert.match(mail.html, /Cockpit &lt;Review&gt;/);
+  assert.match(mail.text, /Ayesha Perera deleted the project "Cockpit <Review>" on 2026-12-01/);
+  assert.match(mail.text, /cannot be recovered/);
+  assert.match(mail.text, /^Hi Nimal,/);
+});
