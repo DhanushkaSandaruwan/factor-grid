@@ -47,6 +47,17 @@ export function IssueRegistryClient({
     return `${issueIdPrefix}-${String(maxNumber + 1).padStart(3, '0')}`;
   }, [issues, issueIdPrefix]);
 
+  // Distinct sources already used on this project's issues, offered as
+  // suggestions in the Add Issue dialog (users can still type a new one).
+  const existingSources = useMemo(() => {
+    const unique = new Set();
+    for (const issue of issues) {
+      const source = (issue.source ?? '').trim();
+      if (source) unique.add(source);
+    }
+    return [...unique].sort((a, b) => a.localeCompare(b));
+  }, [issues]);
+
   // Issues visible in the list after applying the toolbar filters.
   const filteredIssues = useMemo(() => {
     const packageFilter = filters.packageId;
@@ -123,6 +134,7 @@ export function IssueRegistryClient({
                   projectId={projectId}
                   projectPackages={projectPackages}
                   nextIssueId={nextIssueId}
+                  existingSources={existingSources}
                   onIssueCreated={handleIssueCreated}
                 />
               </div>

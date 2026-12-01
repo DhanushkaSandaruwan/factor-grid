@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -15,12 +15,13 @@ import { OptionChip } from '@/components/features/projects/option-chip';
  * when `issue` is provided. Pass `open`/`onOpenChange` to control it
  * externally (used by the Edit buttons in the details column).
  *
- * @param {{ projectId: string, projectPackages: { _id: string, packageId: string, description: string }[], nextIssueId: string, onIssueCreated?: (issue: object) => void, issue?: object, onIssueUpdated?: (issue: object) => void, open?: boolean, onOpenChange?: (open: boolean) => void }} props
+ * @param {{ projectId: string, projectPackages: { _id: string, packageId: string, description: string }[], nextIssueId: string, existingSources?: string[], onIssueCreated?: (issue: object) => void, issue?: object, onIssueUpdated?: (issue: object) => void, open?: boolean, onOpenChange?: (open: boolean) => void }} props
  */
 export function AddIssueDialog({
   projectId,
   projectPackages,
   nextIssueId,
+  existingSources = [],
   onIssueCreated,
   issue,
   onIssueUpdated,
@@ -28,6 +29,7 @@ export function AddIssueDialog({
   onOpenChange,
 }) {
   const isEdit = Boolean(issue);
+  const sourceListId = useId();
   const isControlled = open !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = isControlled ? open : internalOpen;
@@ -143,10 +145,17 @@ export function AddIssueDialog({
             <Input
               id="issue-source"
               name="source"
+              list={sourceListId}
+              autoComplete="off"
               defaultValue={isEdit ? (issue.source ?? '') : ''}
-              placeholder="e.g. User testing session, audit review"
+              placeholder="Type a source or pick an existing one"
               maxLength={200}
             />
+            <datalist id={sourceListId}>
+              {existingSources.map((source) => (
+                <option key={source} value={source} />
+              ))}
+            </datalist>
           </div>
 
           {/* Title */}
