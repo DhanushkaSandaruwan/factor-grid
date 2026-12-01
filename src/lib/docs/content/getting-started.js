@@ -68,10 +68,20 @@ export const GETTING_STARTED_TOPICS = [
     id: 'dashboard',
     category: 'getting-started',
     title: 'The Dashboard',
-    summary: 'Your home page: the list of projects you own or belong to.',
+    summary: 'Your home page: a card for each project you own or belong to, with its activity and quick actions.',
     keywords: ['home', 'projects list', 'overview', 'start page'],
     body: [
-      { type: 'p', text: 'The Dashboard shows every project you own or are an active member of. Click a project to open it.' },
+      { type: 'p', text: 'The Dashboard shows every project you own or are an active member of. Each project card shows:' },
+      {
+        type: 'list',
+        items: [
+          'The client name and the project title, with the issue ID prefix (for example HF).',
+          'The number of HF, risk and action attributes, and of packages.',
+          'The number of issues, how many are open, closed, and recommendations.',
+          'A bar showing the share of issues that are closed.',
+        ],
+      },
+      { type: 'p', text: 'Use the buttons at the bottom of a card: View opens the project overview, Registry opens its Issue Registry, and the pencil icon opens Edit project.' },
       { type: 'p', text: 'If you have no projects yet, the page shows a short message and a button to create your first project.' },
       { type: 'example', title: 'Example', text: 'Ayesha is an editor on two projects and owns one. All three appear on her Dashboard. Projects she was invited to but has not accepted yet do not appear here; they show in her notifications.' },
     ],
