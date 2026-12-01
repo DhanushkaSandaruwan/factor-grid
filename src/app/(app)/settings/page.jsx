@@ -9,15 +9,13 @@ export const metadata = {
 /** AI Settings page — manage API keys, model config, system prompt, and tools. */
 export default function SettingsPage() {
   return (
-    <div className="scrollbar-refined h-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl p-6">
-        <div className="mb-4 flex justify-end">
-          <Link href="/settings/attributes" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-            Attribute lists
-          </Link>
-        </div>
-        <SettingsClient />
+    <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4 sm:p-6">
+      <div className="flex shrink-0 justify-end">
+        <Link href="/settings/attributes" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          Attribute lists
+        </Link>
       </div>
+      <SettingsClient />
     </div>
   );
 }
