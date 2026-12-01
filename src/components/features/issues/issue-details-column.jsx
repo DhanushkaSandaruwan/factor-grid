@@ -9,6 +9,7 @@ import { AddIssueDialog } from './add-issue-dialog';
 import { IssueWorkflowRow } from './issue-workflow-row';
 import { IssueCommentsDialog } from './issue-comments-dialog';
 import { IssueHistoryDialog } from './issue-history-dialog';
+import { IssueDeleteDialog } from './issue-delete-dialog';
 import { IssueAiDialog } from './issue-ai-dialog';
 
 /**
@@ -150,7 +151,15 @@ function IssueTypeRow({ issue, projectId, onIssueUpdated }) {
  *
  * @param {{ issue: object | null, projectId: string, projectPackages: object[], onIssueUpdated: (issue: object) => void }} props
  */
-export function IssueDetailsColumn({ issue, projectId, projectPackages, people = [], onIssueUpdated }) {
+export function IssueDetailsColumn({
+  issue,
+  projectId,
+  projectPackages,
+  people = [],
+  canEdit = true,
+  onIssueUpdated,
+  onIssueDeleted,
+}) {
   const [editOpen, setEditOpen] = useState(false);
 
   if (!issue) {
@@ -167,35 +176,42 @@ export function IssueDetailsColumn({ issue, projectId, projectPackages, people =
   }
 
   return (
+    // Only the editing controls are disabled for read-only users. Discussion,
+    // History and AI suggestions stay available to everyone.
     <>
-      <IssueWorkflowRow
-        key={`wf-${issue._id}`}
-        issue={issue}
-        people={people}
-        projectId={projectId}
-        onIssueUpdated={onIssueUpdated}
-      />
-      <IssueTypeRow key={issue._id} issue={issue} projectId={projectId} onIssueUpdated={onIssueUpdated} />
+      <fieldset disabled={!canEdit} className="contents">
+        <IssueWorkflowRow
+          key={`wf-${issue._id}`}
+          issue={issue}
+          people={people}
+          projectId={projectId}
+          onIssueUpdated={onIssueUpdated}
+        />
+        <IssueTypeRow key={issue._id} issue={issue} projectId={projectId} onIssueUpdated={onIssueUpdated} />
+      </fieldset>
       <IssueCommentsDialog projectId={projectId} issueId={issue._id} issueCode={issue.issueId} />
       <IssueHistoryDialog projectId={projectId} issueId={issue._id} issueCode={issue.issueId} />
-      <IssueAiDialog projectId={projectId} issue={issue} onIssueUpdated={onIssueUpdated} />
-      <DetailRow label="Description" content={issue.description} onEdit={() => setEditOpen(true)} />
-      <div className="border-border/70 border-t" />
-      <DetailRow label="Consequences" content={issue.consequences} onEdit={() => setEditOpen(true)} />
-      <div className="border-border/70 border-t" />
-      <DetailRow
-        label="Standards"
-        content={(issue.standards ?? []).join(', ')}
-        onEdit={() => setEditOpen(true)}
-      />
-      <AddIssueDialog
-        projectId={projectId}
-        projectPackages={projectPackages}
-        issue={issue}
-        onIssueUpdated={onIssueUpdated}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-      />
+      <IssueAiDialog projectId={projectId} issue={issue} readOnly={!canEdit} onIssueUpdated={onIssueUpdated} />
+      <fieldset disabled={!canEdit} className="contents">
+        <DetailRow label="Description" content={issue.description} onEdit={() => setEditOpen(true)} />
+        <div className="border-border/70 border-t" />
+        <DetailRow label="Consequences" content={issue.consequences} onEdit={() => setEditOpen(true)} />
+        <div className="border-border/70 border-t" />
+        <DetailRow
+          label="Standards"
+          content={(issue.standards ?? []).join(', ')}
+          onEdit={() => setEditOpen(true)}
+        />
+        <AddIssueDialog
+          projectId={projectId}
+          projectPackages={projectPackages}
+          issue={issue}
+          onIssueUpdated={onIssueUpdated}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+        />
+      </fieldset>
+      {canEdit && <IssueDeleteDialog projectId={projectId} issue={issue} onDeleted={onIssueDeleted} />}
     </>
   );
 }

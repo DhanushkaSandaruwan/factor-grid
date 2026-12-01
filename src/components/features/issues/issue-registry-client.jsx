@@ -142,6 +142,19 @@ export function IssueRegistryClient({
     }
   }
 
+  /** Remove a deleted issue from the list, the links and the selection. */
+  function handleIssueDeleted(issueId) {
+    setIssues((prev) => prev.filter((issue) => issue._id !== issueId));
+    setLinks((prev) => prev.map((link) => ({ ...link, issueIds: (link.issueIds ?? []).filter((id) => id !== issueId) })));
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(issueId);
+      return next;
+    });
+    setSelectedIssue(null);
+    setSelectedRecommendationId(null);
+  }
+
   function handleIssueCreated(issue) {
     setIssues((prev) => [issue, ...prev]);
   }
@@ -165,8 +178,9 @@ export function IssueRegistryClient({
           changes.
         </div>
       )}
-      {/* Disabling the fieldset makes every control inside it inert for read-only users. */}
-      <fieldset disabled={!canEdit} className="flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
+      {/* Only the editing areas are disabled for read-only users. Filters, export,
+          discussion and history stay available to everyone. */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <RegistryToolbar
           projectId={projectId}
           issues={issues}
@@ -189,14 +203,16 @@ export function IssueRegistryClient({
                     of {issues.length} registered
                   </p>
                 </div>
-                <AddIssueDialog
-                  projectId={projectId}
-                  projectPackages={projectPackages}
-                  nextIssueId={nextIssueId}
-                  existingSources={existingSources}
-                  existingStandards={existingStandards}
-                  onIssueCreated={handleIssueCreated}
-                />
+                {canEdit && (
+                  <AddIssueDialog
+                    projectId={projectId}
+                    projectPackages={projectPackages}
+                    nextIssueId={nextIssueId}
+                    existingSources={existingSources}
+                    existingStandards={existingStandards}
+                    onIssueCreated={handleIssueCreated}
+                  />
+                )}
               </div>
 
               {canEdit && (
@@ -233,7 +249,9 @@ export function IssueRegistryClient({
                 people={people}
                 projectId={projectId}
                 projectPackages={projectPackages}
+                canEdit={canEdit}
                 onIssueUpdated={handleIssueUpdated}
+                onIssueDeleted={handleIssueDeleted}
               />
             </div>
 
@@ -242,27 +260,31 @@ export function IssueRegistryClient({
               {selectedIssue ? (
                 <div className="flex min-h-0 flex-1">
                   <div className="border-border/70 flex w-60 shrink-0 flex-col border-r">
-                    <IssueRecommendationsPanel
+                    <fieldset disabled={!canEdit} className="contents">
+                      <IssueRecommendationsPanel
+                        projectId={projectId}
+                        issueId={selectedIssue._id}
+                        recommendations={selectedIssue.recommendations ?? []}
+                        selectedRecommendationId={selectedRecommendationId}
+                        onSelectRecommendation={setSelectedRecommendationId}
+                        onIssueUpdated={handleIssueUpdated}
+                      />
+                    </fieldset>
+                  </div>
+
+                  <fieldset disabled={!canEdit} className="contents">
+                    <IssueRequirementsPanel
                       projectId={projectId}
                       issueId={selectedIssue._id}
                       recommendations={selectedIssue.recommendations ?? []}
+                      links={links}
+                      projectPackages={projectPackages}
+                      projectIssues={issues}
                       selectedRecommendationId={selectedRecommendationId}
-                      onSelectRecommendation={setSelectedRecommendationId}
                       onIssueUpdated={handleIssueUpdated}
+                      onLinksChanged={setLinks}
                     />
-                  </div>
-
-                  <IssueRequirementsPanel
-                    projectId={projectId}
-                    issueId={selectedIssue._id}
-                    recommendations={selectedIssue.recommendations ?? []}
-                    links={links}
-                    projectPackages={projectPackages}
-                    projectIssues={issues}
-                    selectedRecommendationId={selectedRecommendationId}
-                    onIssueUpdated={handleIssueUpdated}
-                    onLinksChanged={setLinks}
-                  />
+                  </fieldset>
                 </div>
               ) : (
                 <div className="flex flex-1 items-center justify-center">
@@ -276,23 +298,25 @@ export function IssueRegistryClient({
                 </div>
               )}
               {selectedIssue && (
-                <IssueAttributesPanel
-                  key={selectedIssue._id}
-                  projectId={projectId}
-                  issueId={selectedIssue._id}
-                  hfAttributes={hfAttributes}
-                  riskAttributes={riskAttributes}
-                  actionAttributes={actionAttributes}
-                  actionValueOptions={actionValueOptions}
-                  initialHfValues={selectedIssue.hfAttributeValues ?? {}}
-                  initialRiskValues={selectedIssue.riskAttributeValues ?? {}}
-                  initialActionValues={selectedIssue.actionAttributeValues ?? {}}
-                />
+                <fieldset disabled={!canEdit} className="contents">
+                  <IssueAttributesPanel
+                    key={selectedIssue._id}
+                    projectId={projectId}
+                    issueId={selectedIssue._id}
+                    hfAttributes={hfAttributes}
+                    riskAttributes={riskAttributes}
+                    actionAttributes={actionAttributes}
+                    actionValueOptions={actionValueOptions}
+                    initialHfValues={selectedIssue.hfAttributeValues ?? {}}
+                    initialRiskValues={selectedIssue.riskAttributeValues ?? {}}
+                    initialActionValues={selectedIssue.actionAttributeValues ?? {}}
+                  />
+                </fieldset>
               )}
             </div>
           </div>
         </div>
-      </fieldset>
+      </div>
     </div>
   );
 }

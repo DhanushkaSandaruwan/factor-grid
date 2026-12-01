@@ -194,6 +194,27 @@ export const REGISTRY_TOPICS = [
     ],
   },
   {
+    id: 'delete-issue',
+    category: 'registry',
+    title: 'Deleting an issue',
+    summary: 'Permanently remove an issue and everything under it. Owners and editors only.',
+    keywords: ['delete', 'remove', 'issue', 'erase', 'destroy', 'evidence', 'undo'],
+    body: [
+      { type: 'warning', text: 'Deleting an issue cannot be undone. Its recommendations, requirements, evidence files, comments and reminders are removed for good.' },
+      {
+        type: 'steps',
+        items: [
+          'Select the issue and scroll to the bottom of the details column.',
+          'Click Delete issue. The window lists exactly what will be removed.',
+          'Type the issue ID (for example HF-014) to confirm.',
+          'Click Delete issue again. The issue disappears from the list.',
+        ],
+      },
+      { type: 'p', text: 'Links to HFDR or PSID items stay in the project, but they no longer point to the deleted issue. The activity log keeps a record that the issue was deleted.' },
+      { type: 'tip', text: 'If you only want to stop working on an issue, set its status to Transferred or Closed instead of deleting it.' },
+    ],
+  },
+  {
     id: 'issue-description',
     category: 'registry',
     title: 'Editing the description, consequences and title',

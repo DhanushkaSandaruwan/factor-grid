@@ -2,6 +2,8 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { connectToDatabase } from '@/lib/db';
 import { isEmailConfigured, sendEmail } from '@/lib/email';
 import { EmailLog } from '@/models/email-log';
+import { getEmailPreferences } from './email-preferences-service';
+import { isEmailCategoryEnabled } from '@/lib/email-preferences';
 import {
   buildAssignedEmail,
   buildMentionEmail,
@@ -47,6 +49,9 @@ export async function getUserContact(clerkUserId) {
 export async function sendToUser(userId, build, category) {
   if (!isEmailConfigured() || !readAppUrl()) return false;
   try {
+    // Respect the person's choice to switch this kind of email off.
+    const preferences = await getEmailPreferences(userId);
+    if (!isEmailCategoryEnabled(preferences, category)) return false;
     const contact = await getUserContact(userId);
     if (!contact) return false;
     const content = build(contact);

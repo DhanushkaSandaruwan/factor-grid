@@ -154,6 +154,11 @@ export function NotificationsMenu() {
             </button>
           ) : null}
         </div>
+        <div className="border-border/70 border-t px-3 py-2 text-right">
+          <Link href="/email-preferences" className="text-muted-foreground hover:text-foreground text-xs font-medium">
+            Email settings
+          </Link>
+        </div>
         <div className="scrollbar-refined max-h-96 overflow-y-auto">
           <InvitationList invitations={invitations} busyId={busyId} onRespond={respond} />
           <div className="p-1.5">

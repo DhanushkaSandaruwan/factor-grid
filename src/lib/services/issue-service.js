@@ -5,6 +5,12 @@ import { Issue } from '@/models/issue';
 import { Project } from '@/models/project';
 import { ProjectMembership } from '@/models/project-membership';
 import { collectFieldErrors } from './validation-utils';
+import { Link } from '@/models/link';
+import { MediaFile } from '@/models/media-file';
+import { IssueComment } from '@/models/issue-comment';
+import { Notification } from '@/models/notification';
+import { isR2Configured } from '@/lib/r2';
+import { deleteObject } from './storage-service';
 import { diffChanges } from '@/lib/change-log';
 import { normalizeStandards } from '@/lib/standards';
 
@@ -339,15 +345,47 @@ export async function deleteIssue(clerkUserId, projectId, issueId) {
     return { ok: false, code: 'forbidden' };
   }
 
-  const result = await Issue.findOneAndDelete({
-    _id: new mongoose.Types.ObjectId(issueId),
-    project: new mongoose.Types.ObjectId(projectId),
-  });
-  if (!result) {
+  const issueObjectId = new mongoose.Types.ObjectId(issueId);
+  const projectObjectId = new mongoose.Types.ObjectId(projectId);
+  const issue = await Issue.findOne({ _id: issueObjectId, project: projectObjectId }).lean();
+  if (!issue) {
     return { ok: false, code: 'not_found' };
   }
 
-  return { ok: true };
+  // Evidence files belong to the issue. Remove the stored objects first: if
+  // storage refuses, the issue is kept so nothing points at deleted files.
+  const recommendations = issue.recommendations ?? [];
+  const fileIds = recommendations.flatMap((rec) =>
+    (rec.requirements ?? []).flatMap((req) => (req.evidence ?? []).map((e) => e.fileId)),
+  );
+  const files = fileIds.length ? await MediaFile.find({ _id: { $in: fileIds } }).select('key').lean() : [];
+  if (isR2Configured()) {
+    try {
+      for (const file of files) {
+        await deleteObject(file.key);
+      }
+    } catch (error) {
+      console.error('[issues] could not delete stored evidence, issue kept:', error);
+      return { ok: false, code: 'storage_failed' };
+    }
+  }
+
+  await Promise.all([
+    MediaFile.deleteMany({ _id: { $in: fileIds } }),
+    IssueComment.deleteMany({ issue: issueObjectId }),
+    Notification.deleteMany({ issue: issueObjectId }),
+    Link.updateMany({ project: projectObjectId, issueIds: issueId }, { $pull: { issueIds: issueId } }),
+  ]);
+  await Issue.deleteOne({ _id: issueObjectId });
+
+  return {
+    ok: true,
+    removed: {
+      recommendations: recommendations.length,
+      requirements: recommendations.reduce((sum, rec) => sum + (rec.requirements ?? []).length, 0),
+      evidence: files.length,
+    },
+  };
 }
 
 /**

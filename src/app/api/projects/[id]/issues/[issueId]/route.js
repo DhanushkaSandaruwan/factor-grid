@@ -170,13 +170,20 @@ export async function DELETE(_request, { params }) {
           { status: 403 },
         );
       }
+      if (result.code === 'storage_failed') {
+        return NextResponse.json(
+          { error: 'Some evidence files could not be removed, so the issue was kept. Try again shortly.' },
+          { status: 503 },
+        );
+      }
+      return NextResponse.json({ error: 'Failed to delete issue' }, { status: 500 });
     }
     await recordAudit({
       projectId: id,
       issueId: issueId,
       actor: userId,
       action: 'issue.deleted',
-      summary: 'Deleted the issue',
+      summary: `Deleted the issue (${result.removed.requirements} requirement(s), ${result.removed.evidence} evidence file(s))`,
     });
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (error) {

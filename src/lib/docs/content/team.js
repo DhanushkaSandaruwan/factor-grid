@@ -13,7 +13,7 @@ export const TEAM_TOPICS = [
         items: [
           'Owner: the person who created the project. Can do everything, including inviting and removing people, changing the project and deleting it.',
           'Editor: can change the project, its issues and requirements, invite people, and remove viewers.',
-          'Viewer: can look at the project and its information, but cannot change it. Shown as read-only.',
+          'Viewer: can look at the project and its information, use filters, export the registry, read the history and join discussions, but cannot change issues, requirements, links or the project. Shown as read-only.',
         ],
       },
       { type: 'tip', text: 'Give people the viewer role unless they need to change things. It is easy to raise someone to editor later.' },
@@ -85,6 +85,7 @@ export const NOTIFICATION_TOPICS = [
         ],
       },
       { type: 'p', text: 'Click Mark all read to clear the dot. Click one notification to go to the issue or project it is about.' },
+      { type: 'p', text: 'Click Email settings at the bottom of the bell to choose which emails you receive.' },
     ],
   },
   {
@@ -107,7 +108,8 @@ export const NOTIFICATION_TOPICS = [
           'Project deleted: a project you were part of has been deleted, and who deleted it.',
         ],
       },
-      { type: 'warning', text: 'You cannot turn off these emails yet. If an email is not wanted, ask your project owner.' },
+      { type: 'p', text: 'To choose which emails you get, go to Email settings. You can reach it from the bottom of the notifications bell. Each email type has its own on/off switch, and the change is saved straight away.' },
+      { type: 'warning', text: 'Invitations to a project and notices that a project was deleted are always sent, because they tell you about your access.' },
       { type: 'tip', text: 'If an email does not arrive, check your spam folder first. Then check that your email address is correct in your account.' },
     ],
   },
