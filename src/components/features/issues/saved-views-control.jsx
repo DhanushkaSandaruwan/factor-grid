@@ -64,7 +64,7 @@ export function SavedViewsControl({ projectId, filters, onApply }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1.5">
       <Bookmark className="text-muted-foreground size-3.5" aria-hidden="true" />
       <Select
         size="sm"

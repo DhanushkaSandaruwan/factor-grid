@@ -24,7 +24,7 @@ const TYPE_OPTIONS = [
 /** A compact group of figures for one kind of item, on a single line. */
 function StatGroup({ title, children }) {
   return (
-    <div className="bg-card ring-foreground/[0.06] shadow-soft flex items-center gap-3 rounded-lg px-3 py-1.5 ring-1">
+    <div className="bg-card ring-foreground/[0.06] shadow-soft flex shrink-0 items-center gap-3 rounded-lg px-3 py-1.5 ring-1">
       <span className="eyebrow text-[0.6rem] leading-none whitespace-nowrap">{title}</span>
       <div className="flex items-center gap-3 leading-none">{children}</div>
     </div>
@@ -102,11 +102,12 @@ export function RegistryToolbar({ projectId, issues, projectPackages, filters, o
 
   return (
     <div className="surface-glass border-border/70 z-10 shrink-0 border-b px-5 py-2.5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="flex items-center gap-3">
         <BackButton fallbackHref={`/projects/${projectId}`} />
 
-        {/* Stats: issues | recommendations | requirements | evidence */}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2">
+        {/* Stats: issues | recommendations | requirements | evidence.
+            Stays on the same line as the controls; scrolls sideways when narrow. */}
+        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
           <StatGroup title="Issues">
             <Metric label="Total" value={stats.total} total />
             <Metric label="Open" value={stats.open} dot="var(--chart-open)" />
@@ -130,7 +131,7 @@ export function RegistryToolbar({ projectId, issues, projectPackages, filters, o
           </StatGroup>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <a
             href={`/api/projects/${projectId}/export`}
 
