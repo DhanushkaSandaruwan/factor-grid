@@ -1,0 +1,81 @@
+/** Getting started topics. Simple English; each topic explains one thing. */
+export const GETTING_STARTED_TOPICS = [
+  {
+    id: 'sign-in',
+    category: 'getting-started',
+    title: 'Signing in and creating your account',
+    summary: 'How to sign in, sign up and fill in your profile the first time.',
+    keywords: ['login', 'log in', 'sign up', 'register', 'account', 'password', 'profile'],
+    body: [
+      { type: 'p', text: 'HFDIR uses a secure sign-in service. You sign in with your email address.' },
+      {
+        type: 'steps',
+        items: [
+          'Open the sign-in page and enter your email. Choose Sign up if you have no account.',
+          'Verify your email address when the sign-in service asks you to.',
+          'The first time you sign in, you are asked for your profile details (name, company and similar). Fill them in and continue.',
+          'You arrive at the Dashboard. You only need to fill in the profile once.',
+        ],
+      },
+      { type: 'tip', text: 'Use the same email address that others use to invite you. Invitations are matched to your account by email.' },
+      { type: 'warning', text: 'If you sign in with a different email from the one an invitation was sent to, you will not see that invitation.' },
+    ],
+  },
+  {
+    id: 'top-bar',
+    category: 'getting-started',
+    title: 'The top bar: what each button does',
+    summary: 'The bar across the top of every page, from left to right.',
+    keywords: ['navigation', 'menu', 'header', 'toolbar', 'icons', 'buttons'],
+    body: [
+      { type: 'p', text: 'The top bar is always visible. From left to right:' },
+      {
+        type: 'list',
+        items: [
+          'Company name and logo: click it to return to the Dashboard.',
+          'Search box (wide screens): search projects and issues. See "Searching in HFDIR".',
+          'New project (folder with a plus sign): start the new project wizard.',
+          'Documentation (book icon): opens this help page.',
+          'AI Settings (gear icon): configure the AI assistant. See "AI settings".',
+          'Notifications (bell): mentions, due dates and project invitations. See "The notifications bell".',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dashboard',
+    category: 'getting-started',
+    title: 'The Dashboard',
+    summary: 'Your home page: the list of projects you own or belong to.',
+    keywords: ['home', 'projects list', 'overview', 'start page'],
+    body: [
+      { type: 'p', text: 'The Dashboard shows every project you own or are an active member of. Click a project to open it.' },
+      { type: 'p', text: 'If you have no projects yet, the page shows a short message and a button to create your first project.' },
+      { type: 'example', title: 'Example', text: 'Ayesha is an editor on two projects and owns one. All three appear on her Dashboard. Projects she was invited to but has not accepted yet do not appear here; they show in her notifications.' },
+    ],
+  },
+];
+
+export const FINDING_THINGS_TOPICS = [
+  {
+    id: 'searching',
+    category: 'finding-things',
+    title: 'Searching in HFDIR',
+    summary: 'Find a project or an issue quickly from the top bar.',
+    keywords: ['search', 'find', 'look up', 'keyboard', 'arrow keys', 'results'],
+    body: [
+      { type: 'p', text: 'Use the search box in the top bar to find projects and issues by name, ID or title.' },
+      {
+        type: 'steps',
+        items: [
+          'Click the search box and type a few letters.',
+          'Use the Up and Down arrow keys to move through the results.',
+          'Press Enter to open the highlighted result.',
+          'Press Escape to close the results.',
+        ],
+      },
+      { type: 'example', title: 'Example', text: 'Type "HF-012" to jump to issue HF-012, or type "cockpit" to find every project and issue with that word in its name.' },
+      { type: 'tip', text: 'The search box is hidden on small screens. Use the Dashboard to find projects there.' },
+    ],
+  },
+];
